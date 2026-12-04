@@ -505,6 +505,10 @@ Remove o item e revoga o consentimento Open Finance correspondente. Após a dele
 
 **LGPD / Open Finance (obrigatório):** integradores devem sempre expor uma ação "Desconectar banco / Revogar consentimento" que chama este endpoint, sempre disponível ao usuário, para conformidade com a regulação de Open Banking. O usuário ainda pode revogar o registro de consentimento separadamente do lado do banco.
 
+**Revogação assíncrona:** se o provedor recusar a revogação no momento, a deleção é concluída mesmo assim (`204`) e a revogação fica pendente, com novas tentativas automáticas até o provedor confirmar. Nesse intervalo o consentimento aparece com status `REVOCATION_PENDING` em `GET /consents/{id}`; depois, `REVOKED`.
+
+**`503 ITEM_DELETION_TEMPORARILY_UNAVAILABLE`:** a Malvo não conseguiu registrar a deleção. Nada foi removido; repita o mesmo `DELETE` após o intervalo do cabeçalho `Retry-After` (segundos). A chamada é idempotente.
+
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
 ### Parâmetros
@@ -531,6 +535,7 @@ Sem corpo de resposta.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `404` | Item desconhecido ou já deletado. | `ITEM_NOT_FOUND` |
+| `503` | Não foi possível registrar a deleção agora. Nada foi removido; repita o mesmo `DELETE` após `Retry-After` segundos. | `ITEM_DELETION_TEMPORARILY_UNAVAILABLE` |
 
 ## PATCH /items/{id}/disable-auto-sync — Desativar auto-sync do item
 
