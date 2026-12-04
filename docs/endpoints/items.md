@@ -505,6 +505,12 @@ Remove o item e revoga o consentimento Open Finance correspondente. Após a dele
 
 **LGPD / Open Finance (obrigatório):** integradores devem sempre expor uma ação "Desconectar banco / Revogar consentimento" que chama este endpoint, sempre disponível ao usuário, para conformidade com a regulação de Open Banking. O usuário ainda pode revogar o registro de consentimento separadamente do lado do banco.
 
+**Revogação assíncrona:** se o provedor recusar a revogação no momento, a deleção é concluída mesmo assim (`204`, com o webhook `item/deleted`) e a revogação fica pendente, com novas tentativas automáticas até o provedor confirmar. Nesse intervalo o consentimento aparece com status `REVOCATION_PENDING` em `GET /consents/{id}`; quando o provedor confirma, `REVOKED`.
+
+**Esgotamento das tentativas:** as novas tentativas seguem o intervalo de 1 min, 5 min, 15 min, 1 h, 6 h, 12 h e 24 h (cerca de 43 horas no total). Se o provedor ainda recusar depois da última, as tentativas automáticas param e a revogação fica a cargo da equipe da Malvo. O item continua deletado e o consentimento continua `REVOCATION_PENDING`, sem coletar dados, até a revogação ser confirmada; ele não volta a `AUTHORISED`.
+
+**`503 ITEM_DELETION_TEMPORARILY_UNAVAILABLE`:** a Malvo não conseguiu registrar a deleção, ou o provedor recusou a revogação num momento em que ela não pôde ficar pendente. Nada foi removido; repita o mesmo `DELETE` após o intervalo do cabeçalho `Retry-After` (segundos). A chamada é idempotente: duas chamadas simultâneas deletam o item uma única vez e geram um único `item/deleted`.
+
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
 ### Parâmetros
@@ -531,6 +537,7 @@ Sem corpo de resposta.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `404` | Item desconhecido ou já deletado. | `ITEM_NOT_FOUND` |
+| `503` | Não foi possível registrar a deleção agora (ou a revogação recusada pelo provedor não pôde ficar pendente). Nada foi removido; repita o mesmo `DELETE` após `Retry-After` segundos. | `ITEM_DELETION_TEMPORARILY_UNAVAILABLE` |
 
 ## PATCH /items/{id}/disable-auto-sync — Desativar auto-sync do item
 

@@ -109,7 +109,7 @@ class ExampleSchemaTests(unittest.TestCase):
         self.assertEqual(module.invalid_examples(module.load_specs(ROOT)), [])
 
     def test_counts_every_request_and_response_example(self):
-        self.assertEqual(len(list(module.documented_examples(module.load_specs(ROOT)))), 186)
+        self.assertEqual(len(list(module.documented_examples(module.load_specs(ROOT)))), 187)
 
     def test_example_without_required_field_is_reported(self):
         documents = spec_documents()
