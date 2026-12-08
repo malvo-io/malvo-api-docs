@@ -537,7 +537,7 @@
                     "isSandbox": false
                   },
                   "status": "UPDATED",
-                  "executionStatus": "SUCCESS",
+                  "executionStatus": "PARTIAL_SUCCESS",
                   "createdAt": "2025-01-01T12:00:00.000Z",
                   "updatedAt": "2025-01-02T08:00:00.000Z",
                   "lastUpdatedAt": "2025-01-02T08:00:00.000Z",
@@ -552,9 +552,9 @@
                     "creditCards": { "isUpdated": true, "lastUpdatedAt": "2025-01-02T08:00:00.000Z", "warnings": [] },
                     "transactions": {
                       "isUpdated": false,
-                      "lastUpdatedAt": "2025-01-01T08:00:00.000Z",
+                      "lastUpdatedAt": null,
                       "warnings": [
-                        { "code": "423", "message": "Open Finance monthly rate limit reached for transactions", "providerMessage": null }
+                        { "code": "QUOTA_LIMITED", "message": "daily Open Finance operational quota reached for ACCOUNT_TX_RECENT; served from cache", "providerMessage": null }
                       ]
                     },
                     "investments": null,
@@ -862,7 +862,7 @@
         "tags": ["Items"],
         "operationId": "refreshItem",
         "summary": "Refresh simples do item",
-        "description": "Dispara um re-sync sem alterar credenciais. Corpo vazio. No Open Finance brasileiro, a execução sempre avalia a janela corrente de transações (aproximadamente os últimos 7 dias) e consulta o provedor imediatamente enquanto houver capacidade no balde diário daquela rota e recurso. Não existe intervalo entre as chamadas permitidas: em uma capacidade de 10 chamadas/dia, as chamadas 1 a 10 podem ser consecutivas e somente a 11ª fica bloqueada até a virada do dia brasileiro. O contador independe da configuração de auto-sync, embora auto-sync e refresh manual compartilhem a capacidade efetivamente consumida no Open Finance. A cota mensal absoluta e o cooldown da instituição continuam valendo; quando o balde diário está esgotado, mantém o último valor coletado. Não responde `409` por sincronização em andamento: chamadas repetidas se juntam numa única execução; o `409` aqui é só `ITEM_NEEDS_RECONSENT` ou `CLIENT_HAS_ITEM_UPDATES_DISABLED`. Prefira este endpoint (ou `PATCH`) a criar um item novo — items novos consomem cota da rede Open Finance.",
+        "description": "Dispara um re-sync sem alterar credenciais. Corpo vazio. No Open Finance brasileiro, a execução sempre avalia a janela corrente de transações (aproximadamente os últimos 7 dias) e consulta o provedor imediatamente enquanto houver capacidade no balde diário daquela rota e recurso. Não existe intervalo entre as chamadas permitidas: em uma capacidade de 10 chamadas/dia, as chamadas 1 a 10 podem ser consecutivas e somente a 11ª fica bloqueada até a virada do dia brasileiro. O contador independe da configuração de auto-sync, embora auto-sync e refresh manual compartilhem a capacidade efetivamente consumida no Open Finance. A cota mensal absoluta e o cooldown da instituição continuam valendo; quando o balde diário está esgotado, mantém o último valor coletado e a execução termina como `PARTIAL_SUCCESS`, com o aviso `QUOTA_LIMITED` em `statusDetail` e, se a família não leu nada, `isUpdated: false` e `lastUpdatedAt: null`. Não responde `409` por sincronização em andamento: chamadas repetidas se juntam numa única execução; o `409` aqui é só `ITEM_NEEDS_RECONSENT` ou `CLIENT_HAS_ITEM_UPDATES_DISABLED`. Prefira este endpoint (ou `PATCH`) a criar um item novo — items novos consomem cota da rede Open Finance.",
         "parameters": [
           {
             "name": "id",
@@ -1134,7 +1134,7 @@
       },
       "ExecutionStatusEnum": {
         "type": "string",
-        "description": "Estado detalhado da última execução.\n\n**Transitivos (em andamento):** `CREATED` (execução na fila), `LOGIN_IN_PROGRESS` (autenticando, até 5 minutos), `LOGIN_MFA_IN_PROGRESS` (validando token MFA), `ACCOUNTS_IN_PROGRESS` (coletando contas), `CREDITCARDS_IN_PROGRESS` (coletando cartões), `TRANSACTIONS_IN_PROGRESS` (coletando transações), `INVESTMENT_TRANSACTIONS_IN_PROGRESS` (coletando transações de investimento), `PAYMENT_DATA_IN_PROGRESS` (coletando metadados de pagamento das transações — ainda agregação de dados, NÃO iniciação), `IDENTITY_IN_PROGRESS` (coletando identidade), `MERGING` (analisando e armazenando dados coletados).\n\n**Intermediários (bloqueados):** `WAITING_USER_INPUT` (aguardando entrada do usuário — tipicamente token MFA), `WAITING_USER_ACTION` (aguardando ação na instituição) e `USER_AUTHORIZATION_PENDING` (aguardando autorização — aprovação de dispositivo ou redirect regulado ainda não concluído).\n\n**Finais — sucesso:** `SUCCESS` (todos os produtos solicitados recuperados), `PARTIAL_SUCCESS` (alguns produtos falharam — inspecione `statusDetail` por produto).\n\n**Finais — erro:** `ERROR` (erro de conexão inesperado), `MERGE_ERROR` (dados coletados mas falha ao armazenar/mesclar), `INVALID_CREDENTIALS` (autenticação falhou), `INVALID_CREDENTIALS_MFA` (token MFA incorreto ou expirado), `USER_INPUT_TIMEOUT` (a entrada pedida ao usuário expirou), `ALREADY_LOGGED_IN` (sessão ativa na instituição bloqueia novo login), `SITE_NOT_AVAILABLE` (instituição fora do ar), `ACCOUNT_LOCKED` (conta bloqueada na instituição), `ACCOUNT_NEEDS_ACTION` (ação manual necessária na instituição — veja `userAction`), `ACCOUNT_CREDENTIALS_RESET` (instituição força reset de senha), `USER_NOT_SUPPORTED` (tipo de conta não suportado pelo connector), `CONNECTION_ERROR` (não foi possível alcançar a instituição), `USER_AUTHORIZATION_NOT_GRANTED` (usuário rejeitou o consentimento), `USER_AUTHORIZATION_REVOKED` (usuário revogou o consentimento na instituição).",
+        "description": "Estado detalhado da última execução.\n\n**Transitivos (em andamento):** `CREATED` (execução na fila), `LOGIN_IN_PROGRESS` (autenticando, até 5 minutos), `LOGIN_MFA_IN_PROGRESS` (validando token MFA), `ACCOUNTS_IN_PROGRESS` (coletando contas), `CREDITCARDS_IN_PROGRESS` (coletando cartões), `TRANSACTIONS_IN_PROGRESS` (coletando transações), `INVESTMENT_TRANSACTIONS_IN_PROGRESS` (coletando transações de investimento), `PAYMENT_DATA_IN_PROGRESS` (coletando metadados de pagamento das transações — ainda agregação de dados, NÃO iniciação), `IDENTITY_IN_PROGRESS` (coletando identidade), `MERGING` (analisando e armazenando dados coletados).\n\n**Intermediários (bloqueados):** `WAITING_USER_INPUT` (aguardando entrada do usuário — tipicamente token MFA), `WAITING_USER_ACTION` (aguardando ação na instituição) e `USER_AUTHORIZATION_PENDING` (aguardando autorização — aprovação de dispositivo ou redirect regulado ainda não concluído).\n\n**Finais — sucesso:** `SUCCESS` (todos os produtos solicitados recuperados), `PARTIAL_SUCCESS` (alguns produtos falharam ou foram limitados pela cota — inspecione `statusDetail` por produto; uma leitura recusada pela cota operacional da Malvo, mensal ou diária, deixa a execução em `PARTIAL_SUCCESS` com o aviso `QUOTA_LIMITED`, inclusive quando só a cota diária das transações correntes se esgotou, caso que antes terminava como `SUCCESS` sem aviso).\n\n**Finais — erro:** `ERROR` (erro de conexão inesperado), `MERGE_ERROR` (dados coletados mas falha ao armazenar/mesclar), `INVALID_CREDENTIALS` (autenticação falhou), `INVALID_CREDENTIALS_MFA` (token MFA incorreto ou expirado), `USER_INPUT_TIMEOUT` (a entrada pedida ao usuário expirou), `ALREADY_LOGGED_IN` (sessão ativa na instituição bloqueia novo login), `SITE_NOT_AVAILABLE` (instituição fora do ar), `ACCOUNT_LOCKED` (conta bloqueada na instituição), `ACCOUNT_NEEDS_ACTION` (ação manual necessária na instituição — veja `userAction`), `ACCOUNT_CREDENTIALS_RESET` (instituição força reset de senha), `USER_NOT_SUPPORTED` (tipo de conta não suportado pelo connector), `CONNECTION_ERROR` (não foi possível alcançar a instituição), `USER_AUTHORIZATION_NOT_GRANTED` (usuário rejeitou o consentimento), `USER_AUTHORIZATION_REVOKED` (usuário revogou o consentimento na instituição).",
         "enum": [
           "CREATED",
           "LOGIN_IN_PROGRESS",
@@ -1240,12 +1240,12 @@
         "properties": {
           "isUpdated": {
             "type": "boolean",
-            "description": "Se o produto foi atualizado nesta execução."
+            "description": "Se o produto recebeu dados do provedor nesta execução. É `false` quando a coleta da família falhou e também quando todas as leituras dela foram recusadas pela cota operacional da Malvo, mensal ou diária (aviso `QUOTA_LIMITED`), mesmo que o resto tenha sido pulado por cadência. Nesses casos, os dados servidos continuam sendo os da última coleta. Uma família que leu qualquer coisa nesta execução continua `true`."
           },
           "lastUpdatedAt": {
             "type": ["string", "null"],
             "format": "date-time",
-            "description": "Horário da última atualização bem-sucedida deste produto."
+            "description": "Horário em que o produto foi atualizado nesta execução. É `null` sempre que `isUpdated` é `false`, inclusive quando o ciclo só bateu na cota (`QUOTA_LIMITED`): o horário da coleta anterior não é repetido aqui. Quando a família é apenas pulada por cadência, sem chamadas nem avisos, o detalhe da execução anterior é mantido como estava. Para saber quando o item foi sincronizado pela última vez, use o `lastUpdatedAt` do item."
           },
           "warnings": {
             "type": "array",
@@ -1259,7 +1259,7 @@
       },
       "ProductWarning": {
         "type": "object",
-        "description": "Aviso de produto. No Brasil, códigos têm prefixos por família e a cota mensal usa `423`. No fluxo internacional, falhas parciais usam `PROVIDER_PARTIAL`. Conectores de sandbox podem usar `001`/`002`/`003`.",
+        "description": "Aviso de produto. No Open Finance brasileiro, `QUOTA_LIMITED` indica que a cota operacional da Malvo recusou uma leitura: a cota mensal do item ou a cota diária de chamadas das transações correntes, que renova na virada do dia no horário de Brasília. A família é servida do cache, o aviso aparece uma única vez por família e a execução termina como `PARTIAL_SUCCESS`. A próxima execução depois da renovação da cota volta a ler normalmente. `PROVIDER_TEMPORARILY_UNAVAILABLE` indica um limite ou indisponibilidade temporária da própria instituição. No fluxo internacional, falhas parciais usam `PROVIDER_PARTIAL`. Conectores de sandbox podem usar `001`/`002`/`003`.",
         "properties": {
           "code": {
             "type": "string",
