@@ -361,7 +361,7 @@
             }
           },
           "402": {
-            "description": "Saldo de créditos pré-pagos zerado (`CREDITS_EXHAUSTED`). Novas conexões ficam pausadas até a recarga; os dados existentes continuam acessíveis. Ativo para contas novas desde 04/10/2026 e para as existentes a partir de 01/12/2026 — veja [Créditos pré-pagos](/dashboard/credits).",
+            "description": "Cobrança. `PLAN_ACCEPTANCE_REQUIRED`: a conta não aceitou o plano mensal até a véspera da data de início; novas conexões ficam bloqueadas a partir da data de início e toda a API de produção 15 dias depois — veja [Plano mensal](/dashboard/billing#sem-aceite). `BILLING_ACCESS_SUSPENDED`: fatura não paga ou conta nova sem cartão. `CREDITS_EXHAUSTED`: saldo pré-pago zerado, só antes da data de início do plano mensal — veja [Saldo pré-pago](/dashboard/credits).",
             "content": {
               "application/json": {
                 "schema": {

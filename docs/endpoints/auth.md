@@ -107,7 +107,7 @@ Token do widget emitido com sucesso (TTL de 30 minutos).
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `402` | Saldo de créditos pré-pagos zerado (`CREDITS_EXHAUSTED`). Novas conexões ficam pausadas até a recarga; os dados existentes continuam acessíveis. Ativo para contas novas desde 04/10/2026 e para as existentes a partir de 01/12/2026 — veja [Créditos pré-pagos](https://docs.malvo.io/dashboard/credits). | `CREDITS_EXHAUSTED` |
+| `402` | Cobrança. `PLAN_ACCEPTANCE_REQUIRED`: a conta não aceitou o plano mensal até a véspera da data de início; novas conexões ficam bloqueadas a partir da data de início e toda a API de produção 15 dias depois — veja [Plano mensal](https://docs.malvo.io/dashboard/billing#sem-aceite). `BILLING_ACCESS_SUSPENDED`: fatura não paga ou conta nova sem cartão. `CREDITS_EXHAUSTED`: saldo pré-pago zerado, só antes da data de início do plano mensal — veja [Saldo pré-pago](https://docs.malvo.io/dashboard/credits). | `CREDITS_EXHAUSTED` |
 | `403` | Header `X-API-KEY` ausente, malformado ou expirado. Diferente das demais rotas, aqui a falha de autenticação surge como 403, não 401. |  |
 | `404` | O `itemId` informado para atualização não existe ou foi removido. | `ITEM_NOT_FOUND` |
 | `500` | Falha interna do servidor — repetir com backoff. | `INTERNAL_SERVER_ERROR` |
