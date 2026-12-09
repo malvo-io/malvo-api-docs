@@ -356,7 +356,7 @@ Objeto Item completo (§4.1).
     "isSandbox": false
   },
   "status": "UPDATED",
-  "executionStatus": "SUCCESS",
+  "executionStatus": "PARTIAL_SUCCESS",
   "createdAt": "2025-01-01T12:00:00.000Z",
   "updatedAt": "2025-01-02T08:00:00.000Z",
   "lastUpdatedAt": "2025-01-02T08:00:00.000Z",
@@ -383,11 +383,11 @@ Objeto Item completo (§4.1).
     },
     "transactions": {
       "isUpdated": false,
-      "lastUpdatedAt": "2025-01-01T08:00:00.000Z",
+      "lastUpdatedAt": null,
       "warnings": [
         {
-          "code": "423",
-          "message": "Open Finance monthly rate limit reached for transactions",
+          "code": "QUOTA_LIMITED",
+          "message": "daily Open Finance operational quota reached for ACCOUNT_TX_RECENT; served from cache",
           "providerMessage": null
         }
       ]
@@ -697,7 +697,7 @@ Auto-sync desativado. Retorna o Item atualizado com `nextAutoSyncAt=null`.
 
 ## POST /items/{id}/refresh — Refresh simples do item
 
-Dispara um re-sync sem alterar credenciais. Corpo vazio. No Open Finance brasileiro, a execução sempre avalia a janela corrente de transações (aproximadamente os últimos 7 dias) e consulta o provedor imediatamente enquanto houver capacidade no balde diário daquela rota e recurso. Não existe intervalo entre as chamadas permitidas: em uma capacidade de 10 chamadas/dia, as chamadas 1 a 10 podem ser consecutivas e somente a 11ª fica bloqueada até a virada do dia brasileiro. O contador independe da configuração de auto-sync, embora auto-sync e refresh manual compartilhem a capacidade efetivamente consumida no Open Finance. A cota mensal absoluta e o cooldown da instituição continuam valendo; quando o balde diário está esgotado, mantém o último valor coletado. Não responde `409` por sincronização em andamento: chamadas repetidas se juntam numa única execução; o `409` aqui é só `ITEM_NEEDS_RECONSENT` ou `CLIENT_HAS_ITEM_UPDATES_DISABLED`. Prefira este endpoint (ou `PATCH`) a criar um item novo — items novos consomem cota da rede Open Finance.
+Dispara um re-sync sem alterar credenciais. Corpo vazio. No Open Finance brasileiro, a execução sempre avalia a janela corrente de transações (aproximadamente os últimos 7 dias) e consulta o provedor imediatamente enquanto houver capacidade no balde diário daquela rota e recurso. Não existe intervalo entre as chamadas permitidas: em uma capacidade de 10 chamadas/dia, as chamadas 1 a 10 podem ser consecutivas e somente a 11ª fica bloqueada até a virada do dia brasileiro. O contador independe da configuração de auto-sync, embora auto-sync e refresh manual compartilhem a capacidade efetivamente consumida no Open Finance. A cota mensal absoluta e o cooldown da instituição continuam valendo; quando o balde diário está esgotado, mantém o último valor coletado e a execução termina como `PARTIAL_SUCCESS`, com o aviso `QUOTA_LIMITED` em `statusDetail` e, se a família não leu nada, `isUpdated: false` e `lastUpdatedAt: null`. Não responde `409` por sincronização em andamento: chamadas repetidas se juntam numa única execução; o `409` aqui é só `ITEM_NEEDS_RECONSENT` ou `CLIENT_HAS_ITEM_UPDATES_DISABLED`. Prefira este endpoint (ou `PATCH`) a criar um item novo — items novos consomem cota da rede Open Finance.
 
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
