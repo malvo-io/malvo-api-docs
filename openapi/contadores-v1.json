@@ -1,0 +1,1117 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Malvo Contadores API",
+    "version": "1.0.0",
+    "description": "API de leitura do escritório contábil. Só aceita token de aplicação do produto CONTADORES (POST /auth com clientId e clientSecret da app). Cada cliente aparece com as regras da política que ele aprovou: os mesmos lançamentos, a mesma descrição mascarada e o mesmo saldo que o escritório vê na tela. Lançamentos ocultos, regras do cliente, contadores de ocultos, investimentos e identidade nunca saem. Cada leitura de dados de um cliente fica registrada na Atividade do cliente. Ambiente Teste: o token de uma aplicação CONTADORES com environment=SANDBOX lê uma carteira fictícia, gerada em memória e igual em toda chamada do mesmo dia. Ela tem 4 clientes: período liberado (o mês anterior), sem período liberado (listas vazias), com lançamentos ocultos e descrições mascaradas (sem nenhum sinal na saída) e pausado (status PAUSED; o que já foi liberado continua legível, como em produção). O cliente revogado 5a0d0000-0000-4000-8000-000000000404 não aparece na lista e responde 404, como em produção. O token SANDBOX nunca vê clientes reais e não gera evento na Atividade. As respostas têm as mesmas chaves de produção."
+  },
+  "servers": [
+    {
+      "url": "https://api.malvo.io"
+    }
+  ],
+  "paths": {
+    "/contadores/v1/clients": {
+      "get": {
+        "operationId": "listContadoresClients",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Lista a carteira que a aplicação lê, com o status de cada acesso",
+        "description": "Só clientes com vínculo V2 ativo e política fora de revisão. Esta listagem não gera evento na Atividade do cliente.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Clientes da aplicação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Client"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/clients/{id}/transactions": {
+      "get": {
+        "operationId": "listContadoresClientTransactions",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Lançamentos dos períodos liberados, com as regras do cliente aplicadas",
+        "description": "Período sem liberação: 200 com lista vazia. detail=summary na política: description vem vazia. detail=aggregate: results vazio, só totals.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id do cliente (accounting_clients.id).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Início (YYYY-MM-DD). Padrão: 90 dias antes de to.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Fim, inclusive (YYYY-MM-DD). Padrão: hoje (UTC). Janela máxima: 366 dias.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "description": "Filtra por conta.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "CREDIT ou DEBIT.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CREDIT",
+                "DEBIT"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Página (1..).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Itens por página.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de lançamentos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results",
+                    "page",
+                    "totals",
+                    "from",
+                    "to"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Transaction"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "totals": {
+                      "$ref": "#/components/schemas/Totals"
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/clients/{id}/balances": {
+      "get": {
+        "operationId": "listContadoresClientBalances",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Saldos calculados do recorte",
+        "description": "Sempre derivados dos lançamentos visíveis (o mesmo valor da tela do escritório), qualquer que seja o modo de saldo da política.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id do cliente (accounting_clients.id).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contas visíveis e seus saldos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Balance"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/clients/{id}/fiscal-documents": {
+      "get": {
+        "operationId": "listContadoresClientFiscalDocuments",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Documentos fiscais, quando o cliente inclui o fiscal na liberação",
+        "description": "Sem o recurso fiscal na política ou sem captura fiscal ativa: 200 com lista vazia.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id do cliente (accounting_clients.id).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Início (YYYY-MM-DD). Padrão: 90 dias antes de to.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Fim, inclusive (YYYY-MM-DD). Padrão: hoje (UTC). Janela máxima: 366 dias.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Tipo do documento.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NFe",
+                "CTe",
+                "NFSe",
+                "MDFe"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Cursor da página seguinte.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Itens por página.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documentos fiscais.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FiscalDocument"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Fonte fiscal indisponível (FISCAL_UNAVAILABLE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/exports": {
+      "get": {
+        "operationId": "listContadoresExports",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Os arquivos gerados na plataforma",
+        "description": "Só metadados. O arquivo continua na plataforma. Cada exportação segue a política atual do cliente.",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "query",
+            "required": false,
+            "description": "Só as exportações deste cliente.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Máximo por cliente.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exportações.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Export"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/sandbox/events": {
+      "post": {
+        "operationId": "sendContadoresSandboxEvent",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Dispara um contadores.period.released fictício (só ambiente Teste)",
+        "description": "Só para token de aplicação CONTADORES do ambiente Teste (SANDBOX). Entrega um contadores.period.released de um cliente fictício aos webhooks da própria aplicação que assinam o evento ou all, com o mesmo payload, a mesma assinatura e as mesmas tentativas da produção. releaseId é fictício e estável. Nada é gravado além do histórico de entregas. deliveries pode ser 0 quando nenhum webhook assina o evento.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Cliente fictício com período liberado. Padrão: o cliente fictício do caso período liberado."
+                  }
+                }
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Evento enfileirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventId",
+                    "deliveries"
+                  ],
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "deliveries": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Quantos webhooks da aplicação vão receber o evento."
+                    }
+                  }
+                },
+                "example": {
+                  "eventId": "8d1c6f0e-3b2a-4c5d-9e8f-7a6b5c4d3e2f",
+                  "deliveries": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). App não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Token de Produção (NOT_FOUND: a rota não existe fora do Teste). Cliente revogado 5a0d0000-0000-4000-8000-000000000404, desconhecido ou real (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cliente fictício sem período liberado (NO_RELEASED_PERIOD).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Webhooks indisponíveis (SERVICE_UNAVAILABLE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-KEY",
+        "description": "apiKey devolvida por POST /auth para uma aplicação CONTADORES."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "codeDescription": {
+            "type": "string"
+          }
+        }
+      },
+      "Client": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "legalName",
+          "cnpj",
+          "accessStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "accessStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING_SETUP",
+              "ACTIVE",
+              "PAUSED"
+            ]
+          }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "accountId",
+          "date",
+          "description",
+          "amount",
+          "type",
+          "currencyCode",
+          "category",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string",
+            "description": "Mascarada como na tela do escritório. Vazia quando a política usa detail=summary."
+          },
+          "amount": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CREDIT",
+              "DEBIT"
+            ]
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "POSTED",
+              "PENDING",
+              "UNKNOWN"
+            ]
+          }
+        }
+      },
+      "Totals": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "count",
+          "credits",
+          "debits",
+          "net"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "credits": {
+            "type": "number"
+          },
+          "debits": {
+            "type": "number"
+          },
+          "net": {
+            "type": "number"
+          }
+        }
+      },
+      "Balance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accountId",
+          "type",
+          "name",
+          "number",
+          "currencyCode",
+          "balance"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "number",
+            "description": "Derivado dos lançamentos visíveis."
+          }
+        }
+      },
+      "FiscalDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accessKey",
+          "documentType",
+          "number",
+          "series",
+          "issuedAt",
+          "issuerTaxId",
+          "issuerName",
+          "totalAmount",
+          "situation",
+          "cancelled"
+        ],
+        "properties": {
+          "accessKey": {
+            "type": "string"
+          },
+          "documentType": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issuerTaxId": {
+            "type": "string"
+          },
+          "issuerName": {
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "situation": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Export": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "clientId",
+          "format",
+          "periodStart",
+          "periodEnd",
+          "status",
+          "rowCount",
+          "fileName",
+          "fileSize",
+          "createdAt",
+          "finishedAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "rowCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
