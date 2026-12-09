@@ -4,6 +4,8 @@ A Malvo é uma camada de dados de Open Finance Brasil e Open Banking AIS (Europa
 
 A referência de cada endpoint, com exemplos em `curl` e respostas JSON, está em [`endpoints/`](endpoints). A documentação completa fica em https://docs.malvo.io.
 
+Escritórios contábeis: a API de leitura do Contadores (`/contadores/v1`) está em [`contadores.md`](contadores.md).
+
 ## Base URL
 
 Toda a API vive sob um único host: `https://api.malvo.io`. Não existem subdomínios de API.

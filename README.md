@@ -7,6 +7,7 @@ A documentação completa, com guias e referência interativa, fica em https://d
 ## Conteúdo
 
 - `docs/overview.md`: base URL, autenticação, paginação, erros, rate limit e webhooks.
+- `docs/contadores.md`: resumo da API do Contadores para escritórios contábeis, com links para o guia completo.
 - `docs/endpoints/<grupo>.md`: referência de cada endpoint, com requisição `curl` e resposta JSON. Gerado a partir de `openapi/`; não edite à mão.
 - `openapi/*.json`: specs OpenAPI públicas da API.
 - `context7.json`: configuração do Context7.

@@ -68,8 +68,8 @@ def success_example(documents, name, path, method):
 
 
 class GeneratedReferenceTests(unittest.TestCase):
-    def test_specs_declare_47_operations(self):
-        self.assertEqual(len(module.operations(ROOT)), 47)
+    def test_specs_declare_53_operations(self):
+        self.assertEqual(len(module.operations(ROOT)), 53)
 
     def test_committed_files_match_the_generator(self):
         self.assertEqual(committed_documents(), module.render_all(ROOT))
@@ -109,7 +109,7 @@ class ExampleSchemaTests(unittest.TestCase):
         self.assertEqual(module.invalid_examples(module.load_specs(ROOT)), [])
 
     def test_counts_every_request_and_response_example(self):
-        self.assertEqual(len(list(module.documented_examples(module.load_specs(ROOT)))), 186)
+        self.assertEqual(len(list(module.documented_examples(module.load_specs(ROOT)))), 230)
 
     def test_example_without_required_field_is_reported(self):
         documents = spec_documents()
