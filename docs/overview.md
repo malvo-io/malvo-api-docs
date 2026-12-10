@@ -84,7 +84,8 @@ O Open Finance em Produção tem dois planos: **Personal** (R$ 79 por mês, até
   "code": 402,
   "message": "O plano Personal inclui até 5 consentimentos ativos. A nova conexão não foi criada e nada foi cobrado. Para conectar mais, troque para o plano Business ou desconecte um dos atuais.",
   "codeDescription": "PLAN_CONSENT_LIMIT_REACHED",
-  "data": { "plan": "personal", "limit": 5, "active": 5 }
+  "data": { "plan": "personal", "limit": 5, "active": 5 },
+  "requestId": "f3a1c9e2-..."
 }
 ```
 
@@ -99,7 +100,7 @@ A escolha, a recusa e a troca de plano são feitas nas rotas do Dashboard, com a
 | `POST /dashboard/v1/plan-acceptance` | Aceitar os novos termos e escolher o plano (`planTier`: `personal` ou `business`) |
 | `POST /dashboard/v1/plan-acceptance/tier` | Mudar a escolha antes da data de início, sem cobrança |
 | `POST /dashboard/v1/plan-acceptance/decline` | Recusar os novos planos antes da data de início ("Não quero continuar") |
-| `POST /dashboard/v1/billing/of-plan/tier` | Trocar depois da data de início: `{"tier": "business"}` na hora, `{"tier": "personal"}` no dia 1 do mês seguinte |
+| `POST /dashboard/v1/billing/of-plan/tier` | Trocar depois da data de início: `{"tier": "business"}` na hora, `{"tier": "personal"}` no dia 1 do mês seguinte (na hora, se a primeira mensalidade ainda não foi cobrada) |
 | `DELETE /dashboard/v1/billing/of-plan/tier` | Cancelar a volta para o Personal ainda pendente |
 
 | `codeDescription` | HTTP | Quando | O que fazer |
