@@ -89,6 +89,8 @@ O Open Finance em Produção tem dois planos: **Personal** (R$ 79 por mês, até
 }
 ```
 
+`data.plan` é o plano atual da conta. Na conta Business com a volta para o Personal pendente, ele vem `business`, e o `message` pede para cancelar a volta até as 18h do último dia do mês ou desconectar um dos atuais.
+
 No Connect Widget e nos SDKs, o mesmo código chega em `onError` como `error.code`. Não reabra o widget em loop.
 
 ### Erros da escolha e da troca de plano (Dashboard)
