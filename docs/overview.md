@@ -74,7 +74,7 @@ O Open Finance em Produção tem dois planos: **Personal** (R$ 79 por mês, até
 
 | `codeDescription` | Quando | O que fazer |
 |---|---|---|
-| `PLAN_CONSENT_LIMIT_REACHED` | Conta no plano Personal com 5 consentimentos em uso: `POST /connect_token` sem `itemId`, `POST /items` e reconexão de item sem consentimento ativo. A conexão não é criada e nada é cobrado | Desconecte um consentimento ou troque para o Business. Renovar item com consentimento ativo continua liberado |
+| `PLAN_CONSENT_LIMIT_REACHED` | Conta no plano Personal, ou no Business com a volta para o Personal pendente (o limite vale desde o pedido de volta), com 5 consentimentos em uso: `POST /connect_token` sem `itemId`, `POST /items` e reconexão de item sem consentimento ativo. A conexão não é criada e nada é cobrado | Desconecte um consentimento, troque para o Business ou cancele a volta pendente. Renovar item com consentimento ativo continua liberado |
 | `PLAN_ACCEPTANCE_REQUIRED` | Novos termos não aceitos até a véspera da data de início | Um OWNER ou ADMIN aceita no Dashboard |
 | `BILLING_ACCESS_SUSPENDED` | Fatura não paga ou conta nova sem cartão | Pague a fatura ou cadastre o cartão |
 | `CREDITS_EXHAUSTED` | Saldo pré-pago zerado, só antes da data de início do novo plano | Recarregue o saldo |
@@ -101,7 +101,7 @@ A escolha, a recusa e a troca de plano são feitas nas rotas do Dashboard, com a
 | `POST /dashboard/v1/plan-acceptance/tier` | Mudar a escolha antes da data de início, sem cobrança |
 | `POST /dashboard/v1/plan-acceptance/decline` | Recusar os novos planos antes da data de início ("Não quero continuar") |
 | `POST /dashboard/v1/billing/of-plan/tier` | Trocar depois da data de início: `{"tier": "business"}` na hora, `{"tier": "personal"}` no dia 1 do mês seguinte (na hora, se a primeira mensalidade ainda não foi cobrada) |
-| `DELETE /dashboard/v1/billing/of-plan/tier` | Cancelar a volta para o Personal ainda pendente |
+| `DELETE /dashboard/v1/billing/of-plan/tier` | Cancelar a volta para o Personal ainda pendente, até as 18h do último dia do mês (horário de Brasília). A partir desse horário responde `409` |
 
 | `codeDescription` | HTTP | Quando | O que fazer |
 |---|---|---|---|
