@@ -54,7 +54,7 @@ Clientes da aplicação.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
+| `402` | Cobrança, só Produção. ACCOUNTING_BILLING_BLOCKED: plano Contadores do escritório bloqueado por falta de pagamento. PLAN_ACCEPTANCE_REQUIRED: o escritório não aceitou o plano mensal até a véspera da data de início; a API fica suspensa 15 dias depois da data de início, até o aceite. | `string` |
 | `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
@@ -120,7 +120,7 @@ Página de lançamentos.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
+| `402` | Cobrança, só Produção. ACCOUNTING_BILLING_BLOCKED: plano Contadores do escritório bloqueado por falta de pagamento. PLAN_ACCEPTANCE_REQUIRED: o escritório não aceitou o plano mensal até a véspera da data de início; a API fica suspensa 15 dias depois da data de início, até o aceite. | `string` |
 | `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
@@ -169,7 +169,7 @@ Contas visíveis e seus saldos.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
+| `402` | Cobrança, só Produção. ACCOUNTING_BILLING_BLOCKED: plano Contadores do escritório bloqueado por falta de pagamento. PLAN_ACCEPTANCE_REQUIRED: o escritório não aceitou o plano mensal até a véspera da data de início; a API fica suspensa 15 dias depois da data de início, até o aceite. | `string` |
 | `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
@@ -229,7 +229,7 @@ Documentos fiscais.
 | `503` | Fonte fiscal indisponível (FISCAL_UNAVAILABLE). | `string` |
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
+| `402` | Cobrança, só Produção. ACCOUNTING_BILLING_BLOCKED: plano Contadores do escritório bloqueado por falta de pagamento. PLAN_ACCEPTANCE_REQUIRED: o escritório não aceitou o plano mensal até a véspera da data de início; a API fica suspensa 15 dias depois da data de início, até o aceite. | `string` |
 | `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
@@ -285,7 +285,7 @@ Exportações.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
+| `402` | Cobrança, só Produção. ACCOUNTING_BILLING_BLOCKED: plano Contadores do escritório bloqueado por falta de pagamento. PLAN_ACCEPTANCE_REQUIRED: o escritório não aceitou o plano mensal até a véspera da data de início; a API fica suspensa 15 dias depois da data de início, até o aceite. | `string` |
 | `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |

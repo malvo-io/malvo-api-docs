@@ -68,6 +68,65 @@ Todos os erros usam o envelope `GlobalErrorResponse`:
 
 Trate erros pelo `codeDescription`, que é estável. O texto de `message` não é estável: nunca faça parse dele.
 
+### Erros de cobrança (402)
+
+O Open Finance em Produção tem dois planos: **Personal** (R$ 79 por mês, até 5 consentimentos ativos ao mesmo tempo, sem excedente) e **Business** (R$ 230 por mês que voltam como crédito de uso). Veja [Planos Personal e Business](https://docs.malvo.io/dashboard/billing).
+
+| `codeDescription` | Quando | O que fazer |
+|---|---|---|
+| `PLAN_CONSENT_LIMIT_REACHED` | Conta no plano Personal, ou no Business com a volta para o Personal pendente (o limite vale desde o pedido de volta), com 5 consentimentos em uso: `POST /connect_token` sem `itemId`, `POST /items` e reconexão de item sem consentimento ativo. A conexão não é criada e nada é cobrado | Desconecte um consentimento, troque para o Business ou cancele a volta pendente. Renovar item com consentimento ativo continua liberado |
+| `PLAN_ACCEPTANCE_REQUIRED` | Novos termos não aceitos até a véspera da data de início | Um OWNER ou ADMIN aceita no Dashboard |
+| `BILLING_ACCESS_SUSPENDED` | Fatura não paga ou conta nova sem cartão | Pague a fatura ou cadastre o cartão |
+| `CREDITS_EXHAUSTED` | Saldo pré-pago zerado, só antes da data de início do novo plano | Recarregue o saldo |
+
+```json
+{
+  "code": 402,
+  "message": "O plano Personal inclui até 5 consentimentos ativos. A nova conexão não foi criada e nada foi cobrado. Para conectar mais, troque para o plano Business ou desconecte um dos atuais.",
+  "codeDescription": "PLAN_CONSENT_LIMIT_REACHED",
+  "data": { "plan": "personal", "limit": 5, "active": 5 },
+  "requestId": "f3a1c9e2-..."
+}
+```
+
+`data.plan` é o plano atual da conta. Na conta Business com a volta para o Personal pendente, ele vem `business`, e o `message` pede para cancelar a volta até as 18h do último dia do mês ou desconectar um dos atuais.
+
+No Connect Widget e nos SDKs, o mesmo código chega em `onError` como `error.code`. Não reabra o widget em loop.
+
+### Erros da escolha e da troca de plano (Dashboard)
+
+A escolha, a recusa e a troca de plano são feitas nas rotas do Dashboard, com a sessão de um OWNER ou ADMIN. A API pública (`X-API-KEY`) nunca responde estes códigos. Os schemas ficam em `openapi/items.json` (`PlanTierUnavailableError` e `PlanTierChangePaymentFailedError`).
+
+| Rota | Para quê |
+|---|---|
+| `POST /dashboard/v1/plan-acceptance` | Aceitar os novos termos e escolher o plano (`planTier`: `personal` ou `business`) |
+| `POST /dashboard/v1/plan-acceptance/tier` | Mudar a escolha antes da data de início, sem cobrança |
+| `POST /dashboard/v1/plan-acceptance/decline` | Recusar os novos planos antes da data de início ("Não quero continuar") |
+| `POST /dashboard/v1/billing/of-plan/tier` | Trocar depois da data de início: `{"tier": "business"}` na hora, `{"tier": "personal"}` no dia 1 do mês seguinte (na hora, se a primeira mensalidade ainda não foi cobrada) |
+| `DELETE /dashboard/v1/billing/of-plan/tier` | Cancelar a volta para o Personal ainda pendente, até as 18h do último dia do mês (horário de Brasília). A partir desse horário responde `409` |
+
+| `codeDescription` | HTTP | Quando | O que fazer |
+|---|---|---|---|
+| `PLAN_TIER_UNAVAILABLE` | 409 | Personal pedido com mais de 5 consentimentos em uso, ou com o Personal desligado. Nada muda. `data` traz `plan`, `limit` e `active` | Escolha o Business ou desconecte o que não usa |
+| `PLAN_TIER_CHANGE_PAYMENT_FAILED` | 402 | Cartão recusado na troca para o Business. A fatura da troca é anulada e a conta segue no Personal. Sem `data` | Confira o cartão e tente de novo |
+
+```json
+{
+  "code": 409,
+  "message": "O plano Personal inclui até 5 consentimentos ativos e esta conta tem mais. Escolha o plano Business ou desconecte o que não usa antes de escolher o Personal.",
+  "codeDescription": "PLAN_TIER_UNAVAILABLE",
+  "data": { "plan": "personal", "limit": 5, "active": 7 }
+}
+```
+
+```json
+{
+  "code": 402,
+  "message": "O pagamento da troca foi recusado. Nada mudou. Confira o cartão e tente de novo.",
+  "codeDescription": "PLAN_TIER_CHANGE_PAYMENT_FAILED"
+}
+```
+
 ## Rate limit
 
 - Respostas `429` trazem os headers `RateLimit-Limit`, `RateLimit-Reset` (segundos até o contador zerar) e `Retry-After`.

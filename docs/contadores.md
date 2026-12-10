@@ -43,11 +43,30 @@ Paginação dos lançamentos: do mais novo para o mais antigo; pare quando `page
 | `400` | `VALIDATION_ERROR` | Corrija o parâmetro |
 | `401` | `CLIENT_DISABLED`, `CLIENT_REVOKED` | A aplicação foi desativada ou excluída; renovar a `apiKey` não resolve |
 | `402` | `ACCOUNTING_BILLING_BLOCKED` | Regularize o plano Contadores (só Produção) |
+| `402` | `PLAN_ACCEPTANCE_REQUIRED` | O escritório não aceitou o plano mensal até a véspera da data de início; a API de Produção fica suspensa a partir de 15 dias depois da data de início. Um proprietário ou administrador aceita no painel e o acesso volta na hora (só Produção) |
 | `403` | `API_KEY_MISSING_OR_INVALID` | Gere outra `apiKey` em `POST /auth` e repita uma vez |
 | `403` | `APPLICATION_PRODUCT_FORBIDDEN`, `CONTADORES_NOT_ENABLED`, `ACCOUNT_CLOSED` | Use a aplicação certa ou ative o Contadores |
 | `404` | `CLIENT_NOT_FOUND` | Mesma resposta para cliente inexistente, de outro escritório, fora da aplicação, arquivado, revogado ou em revisão |
 | `429` | `TOO_MANY_REQUESTS` | 300 req/min por aplicação (mais o limite por IP); espere `Retry-After` |
 | `503` | `FISCAL_UNAVAILABLE` | Repita mais tarde |
+
+## Plano e cobrança
+
+O plano Contadores é **R$ 280 por mês do escritório** mais **R$ 4,00 por consentimento ativo** dos clientes no mês, com faixas graduais: 1–1.000 a R$ 4,00; 1.001–3.000 a R$ 3,80; 3.001–5.000 a R$ 3,10; 5.001 em diante a R$ 2,05. O preço menor vale só para os consentimentos daquela faixa. As leituras pela API não geram cobrança por uso, e o Teste não cobra.
+
+Como os consentimentos são contados:
+
+- Um consentimento ativo é um cliente com um banco conectado num mês. Conta uma vez por mês, por mais sincronizações que haja.
+- Renovar ou reconectar o mesmo banco no mês não cobra de novo.
+- Com erro o mês inteiro não conta: só entra o banco com ao menos uma sincronização com sucesso no mês.
+- Cada CNPJ conta separado: 50 filiais, cada uma com o seu banco conectado, contam 50.
+- Um cliente que revogou o acesso no meio do mês conta uma vez naquele mês, se teve sincronização com sucesso enquanto o acesso valia.
+
+Exemplos: 124 consentimentos = R$ 280 + 124 × R$ 4,00 = **R$ 776**. 1.500 consentimentos = R$ 280 + 1.000 × R$ 4,00 + 500 × R$ 3,80 = **R$ 6.180**.
+
+A cobrança é no dia 1 (00:00 de Brasília): a mensalidade adiantada mais os consentimentos do mês que fechou. A primeira fatura é proporcional aos dias que faltam no mês. O plano não tem limite de CNPJs.
+
+Escritórios com pacote recebem um aviso por e-mail com a data de início, 30 dias depois do aviso, e aceitam no painel até a véspera. O pacote mensal troca na data de início (os dias já pagos viram crédito); o anual troca na renovação. Sem o aceite, as novas conexões dos clientes param na data de início e a API de Produção responde `402 PLAN_ACCEPTANCE_REQUIRED` a partir de 15 dias depois, até o aceite. Detalhes: https://docs.malvo.io/contadores/overview#plano-e-cobrança.
 
 ## Ambiente Teste
 
