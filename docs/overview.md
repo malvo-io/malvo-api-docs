@@ -90,6 +90,40 @@ O Open Finance em Produção tem dois planos: **Personal** (R$ 79 por mês, até
 
 No Connect Widget e nos SDKs, o mesmo código chega em `onError` como `error.code`. Não reabra o widget em loop.
 
+### Erros da escolha e da troca de plano (Dashboard)
+
+A escolha, a recusa e a troca de plano são feitas nas rotas do Dashboard, com a sessão de um OWNER ou ADMIN. A API pública (`X-API-KEY`) nunca responde estes códigos. Os schemas ficam em `openapi/items.json` (`PlanTierUnavailableError` e `PlanTierChangePaymentFailedError`).
+
+| Rota | Para quê |
+|---|---|
+| `POST /dashboard/v1/plan-acceptance` | Aceitar os novos termos e escolher o plano (`planTier`: `personal` ou `business`) |
+| `POST /dashboard/v1/plan-acceptance/tier` | Mudar a escolha antes da data de início, sem cobrança |
+| `POST /dashboard/v1/plan-acceptance/decline` | Recusar os novos planos antes da data de início ("Não quero continuar") |
+| `POST /dashboard/v1/billing/of-plan/tier` | Trocar depois da data de início: `{"tier": "business"}` na hora, `{"tier": "personal"}` no dia 1 do mês seguinte |
+| `DELETE /dashboard/v1/billing/of-plan/tier` | Cancelar a volta para o Personal ainda pendente |
+
+| `codeDescription` | HTTP | Quando | O que fazer |
+|---|---|---|---|
+| `PLAN_TIER_UNAVAILABLE` | 409 | Personal pedido com mais de 5 consentimentos em uso, ou com o Personal desligado. Nada muda. `data` traz `plan`, `limit` e `active` | Escolha o Business ou desconecte o que não usa |
+| `PLAN_TIER_CHANGE_PAYMENT_FAILED` | 402 | Cartão recusado na troca para o Business. A fatura da troca é anulada e a conta segue no Personal. Sem `data` | Confira o cartão e tente de novo |
+
+```json
+{
+  "code": 409,
+  "message": "O plano Personal inclui até 5 consentimentos ativos e esta conta tem mais. Escolha o plano Business ou desconecte o que não usa antes de escolher o Personal.",
+  "codeDescription": "PLAN_TIER_UNAVAILABLE",
+  "data": { "plan": "personal", "limit": 5, "active": 7 }
+}
+```
+
+```json
+{
+  "code": 402,
+  "message": "O pagamento da troca foi recusado. Nada mudou. Confira o cartão e tente de novo.",
+  "codeDescription": "PLAN_TIER_CHANGE_PAYMENT_FAILED"
+}
+```
+
 ## Rate limit
 
 - Respostas `429` trazem os headers `RateLimit-Limit`, `RateLimit-Reset` (segundos até o contador zerar) e `Retry-After`.

@@ -1697,6 +1697,103 @@
           "codeDescription": "ITEM_NOT_FOUND"
         }
       },
+      "PlanTierUnavailableError": {
+        "type": "object",
+        "description": "Erro `409 PLAN_TIER_UNAVAILABLE`, só nas rotas do Dashboard que escolhem ou trocam o plano Open Finance (`POST /dashboard/v1/plan-acceptance`, `POST /dashboard/v1/plan-acceptance/tier` e `POST /dashboard/v1/billing/of-plan/tier`). A API pública (`X-API-KEY`) não responde este código. Sai quando o Personal é pedido e a conta tem mais de 5 consentimentos em uso, ou o Personal está desligado. Nada muda na conta.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "enum": [
+              409
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Descrição legível. NÃO é estável — nunca faça parse."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "PLAN_TIER_UNAVAILABLE"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "plan",
+              "limit",
+              "active"
+            ],
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal"
+                ],
+                "description": "Plano pedido."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Limite de consentimentos ativos do Personal.",
+                "example": 5
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos em uso agora.",
+                "example": 7
+              }
+            }
+          }
+        },
+        "example": {
+          "code": 409,
+          "message": "O plano Personal inclui até 5 consentimentos ativos e esta conta tem mais. Escolha o plano Business ou desconecte o que não usa antes de escolher o Personal.",
+          "codeDescription": "PLAN_TIER_UNAVAILABLE",
+          "data": {
+            "plan": "personal",
+            "limit": 5,
+            "active": 7
+          }
+        }
+      },
+      "PlanTierChangePaymentFailedError": {
+        "type": "object",
+        "description": "Erro `402 PLAN_TIER_CHANGE_PAYMENT_FAILED`, só em `POST /dashboard/v1/billing/of-plan/tier` com `{\"tier\": \"business\"}`. A API pública (`X-API-KEY`) não responde este código. O cartão foi recusado na troca do Personal para o Business: a fatura da troca é anulada e nada muda. Sem `data`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "enum": [
+              402
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Descrição legível. NÃO é estável — nunca faça parse."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "PLAN_TIER_CHANGE_PAYMENT_FAILED"
+            ]
+          }
+        },
+        "example": {
+          "code": 402,
+          "message": "O pagamento da troca foi recusado. Nada mudou. Confira o cartão e tente de novo.",
+          "codeDescription": "PLAN_TIER_CHANGE_PAYMENT_FAILED"
+        }
+      },
       "ValidationErrorResponse": {
         "type": "object",
         "description": "Corpo de erro de validação (HTTP 400) em `POST /items` e `PATCH /items/{id}`. O array `errors[]` é adicional aos campos do envelope padrão (§2.3).",
