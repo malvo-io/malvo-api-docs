@@ -68,6 +68,28 @@ Todos os erros usam o envelope `GlobalErrorResponse`:
 
 Trate erros pelo `codeDescription`, que é estável. O texto de `message` não é estável: nunca faça parse dele.
 
+### Erros de cobrança (402)
+
+O Open Finance em Produção tem dois planos: **Personal** (R$ 79 por mês, até 5 consentimentos ativos ao mesmo tempo, sem excedente) e **Business** (R$ 230 por mês que voltam como crédito de uso). Veja [Planos Personal e Business](https://docs.malvo.io/dashboard/billing).
+
+| `codeDescription` | Quando | O que fazer |
+|---|---|---|
+| `PLAN_CONSENT_LIMIT_REACHED` | Conta no plano Personal com 5 consentimentos em uso: `POST /connect_token` sem `itemId`, `POST /items` e reconexão de item sem consentimento ativo. A conexão não é criada e nada é cobrado | Desconecte um consentimento ou troque para o Business. Renovar item com consentimento ativo continua liberado |
+| `PLAN_ACCEPTANCE_REQUIRED` | Novos termos não aceitos até a véspera da data de início | Um OWNER ou ADMIN aceita no Dashboard |
+| `BILLING_ACCESS_SUSPENDED` | Fatura não paga ou conta nova sem cartão | Pague a fatura ou cadastre o cartão |
+| `CREDITS_EXHAUSTED` | Saldo pré-pago zerado, só antes da data de início do novo plano | Recarregue o saldo |
+
+```json
+{
+  "code": 402,
+  "message": "O plano Personal inclui até 5 consentimentos ativos. A nova conexão não foi criada e nada foi cobrado. Para conectar mais, troque para o plano Business ou desconecte um dos atuais.",
+  "codeDescription": "PLAN_CONSENT_LIMIT_REACHED",
+  "data": { "plan": "personal", "limit": 5, "active": 5 }
+}
+```
+
+No Connect Widget e nos SDKs, o mesmo código chega em `onError` como `error.code`. Não reabra o widget em loop.
+
 ## Rate limit
 
 - Respostas `429` trazem os headers `RateLimit-Limit`, `RateLimit-Reset` (segundos até o contador zerar) e `Retry-After`.
