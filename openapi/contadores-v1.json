@@ -3518,7 +3518,7 @@
           }
         ],
         "summary": "De-para do cliente",
-        "description": "Contas do cliente e categorias para os códigos do plano do escritório, e a contrapartida padrão. Segue a regra da leitura: o que o cliente oculta não aparece. No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404. Leitura: não pede escopo.",
+        "description": "Contas do cliente e categorias para os códigos do plano do escritório, e a contrapartida padrão. Segue a regra da leitura: o que o cliente oculta não aparece, nem as entradas de contas e categorias que o cliente ocultou depois de mapeadas (elas ficam guardadas e voltam se o cliente mostrar de novo). Assim, o corpo do GET serve tal qual no PUT. No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404. Leitura: não pede escopo.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ClientId"
@@ -3606,7 +3606,7 @@
           "contadores.config.write"
         ],
         "summary": "Troca o de-para do cliente",
-        "description": "Escopo contadores.config.write. Substitui o de-para inteiro do cliente. A contrapartida padrão (fallback) é do escritório, para todos os clientes, como no portal. Limite no Postgres (CONFIG_RATE_LIMITED): 300 escritas de modelo e de-para por escritório por dia e 30 escritas de de-para por cliente por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.",
+        "description": "Escopo contadores.config.write. Substitui o de-para do cliente que a aplicação vê. As entradas de contas e categorias que o cliente oculta ficam como estão: o PUT não as mostra nem as apaga. A contrapartida padrão (fallback) é do escritório, para todos os clientes, como no portal: sem a chave fallback, ela fica como está; com fallback (objeto ou null), só uma aplicação com acesso a todos os clientes pode mudá-la. Outra aplicação recebe 403 MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS; mandar o mesmo valor guardado é aceito. Limite no Postgres (CONFIG_RATE_LIMITED): 300 escritas de modelo e de-para por escritório por dia e 30 escritas de de-para por cliente por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ClientId"
@@ -3657,7 +3657,7 @@
             }
           },
           "400": {
-            "description": "Falta bankAccounts, categories ou fallback; conta ou categoria desconhecida, oculta pelo cliente ou código inválido: a mesma resposta para todos. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED).",
+            "description": "Falta bankAccounts ou categories; clientId diferente do caminho; conta ou categoria desconhecida, oculta pelo cliente ou código inválido: a mesma resposta para todos. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3687,7 +3687,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). A aplicação não tem acesso a todos os clientes e o corpo muda o fallback do escritório (MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4101,7 +4101,7 @@
           "contadores.schedules.write"
         ],
         "summary": "Edita uma agenda de exportação",
-        "description": "Escopo contadores.schedules.write. Muda só o que vier; clientId não muda. Toda escrita limpa lastError; reative com active true. A agenda é desta aplicação: roda enquanto ela está ativa, tem contadores.schedules.write e alcança o cliente. Se a aplicação for revogada ou desativada, perder o escopo ou deixar de alcançar o cliente, a agenda para (active false) com o motivo em lastError. O aviso de pronto é o webhook contadores.export.completed (export.completed), nunca e-mail. A API só vê e muda as agendas desta aplicação; as criadas por pessoas ficam no portal. Limite no Postgres (SCHEDULE_RATE_LIMITED): 200 escritas de agenda por escritório por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado: valida contra a carteira de teste e devolve a agenda sem gravar nada. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.",
+        "description": "Escopo contadores.schedules.write. Muda só o que vier; clientId não muda. As contas (accountIds) só são conferidas quando vêm no corpo: uma conta que o cliente ocultou depois não impede pausar (active false) nem mudar outro campo; ao mandar accountIds, conta oculta responde como desconhecida (404 ACCOUNT_NOT_FOUND). Toda escrita limpa lastError; reative com active true. A agenda é desta aplicação: roda enquanto ela está ativa, tem contadores.schedules.write e alcança o cliente. Se a aplicação for revogada ou desativada, perder o escopo ou deixar de alcançar o cliente, a agenda para (active false) com o motivo em lastError. O aviso de pronto é o webhook contadores.export.completed (export.completed), nunca e-mail. A API só vê e muda as agendas desta aplicação; as criadas por pessoas ficam no portal. Limite no Postgres (SCHEDULE_RATE_LIMITED): 200 escritas de agenda por escritório por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado: valida contra a carteira de teste e devolve a agenda sem gravar nada. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.",
         "parameters": [
           {
             "name": "id",
@@ -6340,11 +6340,15 @@
         "additionalProperties": false,
         "required": [
           "bankAccounts",
-          "categories",
-          "fallback"
+          "categories"
         ],
-        "description": "O de-para inteiro: substitui o atual. As três chaves são obrigatórias (fallback pode ser null).",
+        "description": "O de-para que a aplicação vê: substitui o atual. bankAccounts e categories são obrigatórias; fallback é opcional (ausente: fica como está; null: nenhuma). clientId é opcional e, se vier, tem de ser o do caminho (o corpo do GET serve no PUT).",
         "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Opcional. Se vier, tem de ser o cliente do caminho."
+          },
           "bankAccounts": {
             "type": "array",
             "items": {
@@ -6393,7 +6397,7 @@
             "required": [
               "counterpartReducedCode"
             ],
-            "description": "Contrapartida padrão do escritório, para todos os clientes (como no portal). null: nenhuma.",
+            "description": "Contrapartida padrão do escritório, para todos os clientes (como no portal). Ausente: fica como está. null: nenhuma. Só uma aplicação com acesso a todos os clientes pode mudá-la (403 MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS).",
             "properties": {
               "counterpartReducedCode": {
                 "type": "string"
@@ -6883,7 +6887,7 @@
         "name": "Idempotency-Key",
         "in": "header",
         "required": true,
-        "description": "Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave.",
+        "description": "Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave.",
         "schema": {
           "type": "string",
           "minLength": 1,

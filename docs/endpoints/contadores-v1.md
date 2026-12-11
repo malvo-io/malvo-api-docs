@@ -108,7 +108,7 @@ Escopo contadores.clients.write. sendInvite:true envia o convite V2 por e-mail e
 
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -660,7 +660,7 @@ Escopo contadores.exports.write. Cria uma exportação por cliente (até 50), tu
 
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -836,7 +836,7 @@ Escopo contadores.clients.write. Só os campos enviados mudam; o CNPJ não muda 
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim |  |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -908,7 +908,7 @@ Escopo contadores.invites.send. Gera um link novo, vence os anteriores e manda o
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim |  |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -992,7 +992,7 @@ Escopo contadores.access_requests.write. O cliente recebe o pedido no painel e p
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim |  |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -1202,7 +1202,7 @@ Escopo contadores.clients.write. Arquivar não apaga nada: o cliente some das le
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim |  |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Exemplo de requisição
 
@@ -1258,7 +1258,7 @@ Escopo contadores.clients.write. Desfaz o arquivamento: o cliente volta às leit
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim |  |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Exemplo de requisição
 
@@ -1468,7 +1468,7 @@ Escopo contadores.config.write. Modelo do escritório, igual ao do portal (vale 
 
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -1556,7 +1556,7 @@ Escopo contadores.config.write. Muda só o que vier, como no portal. Limite no P
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim | Id do modelo. |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -1645,7 +1645,7 @@ Escopo contadores.config.write. Arquiva o modelo, como no portal; exportações 
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim | Id do modelo. |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Exemplo de requisição
 
@@ -1676,7 +1676,7 @@ Sem corpo de resposta.
 
 ## GET /contadores/v1/clients/{id}/account-mapping — De-para do cliente
 
-Contas do cliente e categorias para os códigos do plano do escritório, e a contrapartida padrão. Segue a regra da leitura: o que o cliente oculta não aparece. No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404. Leitura: não pede escopo.
+Contas do cliente e categorias para os códigos do plano do escritório, e a contrapartida padrão. Segue a regra da leitura: o que o cliente oculta não aparece, nem as entradas de contas e categorias que o cliente ocultou depois de mapeadas (elas ficam guardadas e voltam se o cliente mostrar de novo). Assim, o corpo do GET serve tal qual no PUT. No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404. Leitura: não pede escopo.
 
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
@@ -1730,7 +1730,7 @@ OK.
 
 ## PUT /contadores/v1/clients/{id}/account-mapping — Troca o de-para do cliente
 
-Escopo contadores.config.write. Substitui o de-para inteiro do cliente. A contrapartida padrão (fallback) é do escritório, para todos os clientes, como no portal. Limite no Postgres (CONFIG_RATE_LIMITED): 300 escritas de modelo e de-para por escritório por dia e 30 escritas de de-para por cliente por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.
+Escopo contadores.config.write. Substitui o de-para do cliente que a aplicação vê. As entradas de contas e categorias que o cliente oculta ficam como estão: o PUT não as mostra nem as apaga. A contrapartida padrão (fallback) é do escritório, para todos os clientes, como no portal: sem a chave fallback, ela fica como está; com fallback (objeto ou null), só uma aplicação com acesso a todos os clientes pode mudá-la. Outra aplicação recebe 403 MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS; mandar o mesmo valor guardado é aceito. Limite no Postgres (CONFIG_RATE_LIMITED): 300 escritas de modelo e de-para por escritório por dia e 30 escritas de de-para por cliente por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado para os clientes da carteira de teste. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.
 
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
@@ -1739,15 +1739,16 @@ Escopo contadores.config.write. Substitui o de-para inteiro do cliente. A contra
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim |  |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
+| `clientId` | `string (uuid)` | não | Opcional. Se vier, tem de ser o cliente do caminho. |
 | `bankAccounts` | `array<object>` | sim |  |
 | `categories` | `array<object>` | sim |  |
-| `fallback` | `object` | sim | Contrapartida padrão do escritório, para todos os clientes (como no portal). null: nenhuma. |
+| `fallback` | `object` | não | Contrapartida padrão do escritório, para todos os clientes (como no portal). Ausente: fica como está. null: nenhuma. Só uma aplicação com acesso a todos os clientes pode mudá-la (403 MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS). |
 
 ### Exemplo de requisição
 
@@ -1757,6 +1758,7 @@ curl -X PUT "https://api.malvo.io/contadores/v1/clients/3fa85f64-5717-4562-b3fc-
   -H "Idempotency-Key: string" \
   -H "Content-Type: application/json" \
   -d '{
+  "clientId": "<CLIENT_ID>",
   "bankAccounts": [
     {
       "accountId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
@@ -1804,10 +1806,10 @@ OK.
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `400` | Falta bankAccounts, categories ou fallback; conta ou categoria desconhecida, oculta pelo cliente ou código inválido: a mesma resposta para todos. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
+| `400` | Falta bankAccounts ou categories; clientId diferente do caminho; conta ou categoria desconhecida, oculta pelo cliente ou código inválido: a mesma resposta para todos. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
 | `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). A aplicação não tem acesso a todos os clientes e o corpo muda o fallback do escritório (MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -1918,7 +1920,7 @@ Escopo contadores.schedules.write. Exportação recorrente (WEEKLY ou MONTHLY) d
 
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -1993,7 +1995,7 @@ Criado.
 
 ## PATCH /contadores/v1/export-schedules/{id} — Edita uma agenda de exportação
 
-Escopo contadores.schedules.write. Muda só o que vier; clientId não muda. Toda escrita limpa lastError; reative com active true. A agenda é desta aplicação: roda enquanto ela está ativa, tem contadores.schedules.write e alcança o cliente. Se a aplicação for revogada ou desativada, perder o escopo ou deixar de alcançar o cliente, a agenda para (active false) com o motivo em lastError. O aviso de pronto é o webhook contadores.export.completed (export.completed), nunca e-mail. A API só vê e muda as agendas desta aplicação; as criadas por pessoas ficam no portal. Limite no Postgres (SCHEDULE_RATE_LIMITED): 200 escritas de agenda por escritório por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado: valida contra a carteira de teste e devolve a agenda sem gravar nada. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.
+Escopo contadores.schedules.write. Muda só o que vier; clientId não muda. As contas (accountIds) só são conferidas quando vêm no corpo: uma conta que o cliente ocultou depois não impede pausar (active false) nem mudar outro campo; ao mandar accountIds, conta oculta responde como desconhecida (404 ACCOUNT_NOT_FOUND). Toda escrita limpa lastError; reative com active true. A agenda é desta aplicação: roda enquanto ela está ativa, tem contadores.schedules.write e alcança o cliente. Se a aplicação for revogada ou desativada, perder o escopo ou deixar de alcançar o cliente, a agenda para (active false) com o motivo em lastError. O aviso de pronto é o webhook contadores.export.completed (export.completed), nunca e-mail. A API só vê e muda as agendas desta aplicação; as criadas por pessoas ficam no portal. Limite no Postgres (SCHEDULE_RATE_LIMITED): 200 escritas de agenda por escritório por dia (meia-noite de São Paulo). No ambiente Teste (SANDBOX), eco sem estado: valida contra a carteira de teste e devolve a agenda sem gravar nada. Pede Idempotency-Key. Só existe com a escrita da API habilitada; desabilitada, a rota responde 404.
 
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
@@ -2002,7 +2004,7 @@ Escopo contadores.schedules.write. Muda só o que vier; clientId não muda. Toda
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim | Id da agenda. |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Corpo da requisição
 
@@ -2086,7 +2088,7 @@ Escopo contadores.schedules.write. Apaga a agenda; exportações já feitas fica
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `id` | path | `string (uuid)` | sim | Id da agenda. |
-| `Idempotency-Key` | header | `string` | sim | Obrigatória em todo POST de escrita. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
+| `Idempotency-Key` | header | `string` | sim | Obrigatória em toda escrita que a pede: POST, PATCH, PUT e DELETE que listam este parâmetro (sem ela, 400 IDEMPOTENCY_KEY_REQUIRED). DELETE /clients/{id}/invitations/current e POST /sandbox/events não a pedem. 1 a 255 caracteres. A mesma chave com o mesmo corpo devolve a mesma resposta por 24 h (Idempotent-Replayed: true), sem refazer a escrita nem reenviar e-mail. A mesma chave com outro corpo responde 422 IDEMPOTENCY_KEY_REUSED; enquanto o primeiro pedido roda, 409 IDEMPOTENCY_KEY_IN_PROGRESS. Uma escrita que falha libera a chave. |
 
 ### Exemplo de requisição
 

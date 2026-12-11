@@ -91,7 +91,7 @@ A escrita só existe com a escrita da API habilitada. Desabilitada, todas as rot
 | `GET /contadores/v1/exports/{id}` | leitura | Situação: `QUEUED`, `RUNNING`, `DONE` ou `ERROR` |
 | `GET /contadores/v1/exports/{id}/download` | `contadores.exports.write` | O arquivo, direto na resposta. Só exportações criadas pela API |
 | `GET`/`POST /contadores/v1/export-templates`, `PATCH`/`DELETE /contadores/v1/export-templates/{id}` | `contadores.config.write` na escrita | Modelos de exportação do escritório. `DELETE` arquiva |
-| `GET`/`PUT /contadores/v1/clients/{id}/account-mapping`, `GET .../account-mapping/pending` | `contadores.config.write` no `PUT` | De-para do cliente. O `PUT` troca o de-para inteiro |
+| `GET`/`PUT /contadores/v1/clients/{id}/account-mapping`, `GET .../account-mapping/pending` | `contadores.config.write` no `PUT` | De-para do cliente. O `PUT` troca o de-para que a aplicação vê (veja [De-para e agendas](#de-para-e-agendas)) |
 | `GET`/`POST /contadores/v1/export-schedules`, `PATCH`/`DELETE /contadores/v1/export-schedules/{id}` | `contadores.schedules.write` na escrita | Agendas `WEEKLY` ou `MONTHLY` desta aplicação |
 | `GET /contadores/v1/clients/{id}/fiscal-status` | leitura | Certificado e canais da captura fiscal, ou só `{"enabled": false}` |
 | `GET /contadores/v1/clients/{id}/fiscal-summary?month=AAAA-MM` | leitura | Contagem de NF-e, NFS-e e CT-e do mês, por tipo e direção |
@@ -146,7 +146,7 @@ curl -X POST "https://api.malvo.io/contadores/v1/clients/$CLIENT_ID/invitations"
 
 ### Idempotency-Key
 
-Toda escrita pede o header `Idempotency-Key` (1 a 255 caracteres). A exceção é `DELETE .../invitations/current`, que já é idempotente.
+Todo `POST`, `PATCH`, `PUT` e `DELETE` de escrita pede o header `Idempotency-Key` (1 a 255 caracteres). Duas rotas não pedem: `DELETE .../invitations/current`, que já é idempotente, e `POST /contadores/v1/sandbox/events`.
 
 | Caso | Resposta |
 |---|---|
@@ -158,6 +158,20 @@ Toda escrita pede o header `Idempotency-Key` (1 a 255 caracteres). A exceção �
 | A escrita falhou | A chave é liberada; pode repetir com ela |
 
 A chave vale por aplicação. Toda resposta de escrita leva `Cache-Control: no-store`.
+
+### De-para e agendas
+
+O `GET .../account-mapping` só mostra o que a aplicação vê. O corpo do `GET` pode ser mandado de volta no `PUT`, sem mudar nada.
+
+No `PUT .../account-mapping`:
+
+- `bankAccounts` e `categories` são obrigatórios.
+- `clientId` é opcional. Se vier, tem de ser o cliente do caminho; outro dá `400 VALIDATION_ERROR`.
+- `fallback` é opcional. Ausente, a contrapartida padrão fica como está. `null` limpa.
+- A contrapartida padrão vale para todos os clientes do escritório. Só uma aplicação com acesso a toda a carteira muda o `fallback`; outra recebe `403 MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS`. Mandar o mesmo valor guardado é aceito.
+- Entradas de contas e categorias fora do alcance da aplicação ficam guardadas. O `PUT` não as mostra nem as apaga.
+
+No `PATCH /contadores/v1/export-schedules/{id}`, as contas só são conferidas quando `accountIds` vem no corpo. Pausar (`{"active": false}`) e mudar outro campo sempre funcionam. Com `accountIds`, uma conta que a aplicação não vê responde `404 ACCOUNT_NOT_FOUND`.
 
 ### Limites
 
@@ -176,7 +190,7 @@ Além dos 300 por minuto por aplicação, cada escrita tem limite próprio. "Por
 
 ### Privacidade na escrita
 
-A escrita segue a mesma regra das leituras. O que a leitura esconde, a escrita responde `404`, sempre igual. Uma conta ou categoria oculta pelo cliente responde como uma desconhecida. Nenhuma resposta, evento ou contagem revela que o cliente ocultou algo. As escritas ficam na auditoria do escritório com `applicationId`, `applicationName` e `keyId`. Convites, pedidos de período e exportações (criar e baixar) também aparecem na Atividade do cliente.
+A escrita segue a mesma regra das leituras. O que a leitura esconde, a escrita responde `404`, sempre igual. Uma conta ou categoria não visível para a aplicação responde como uma desconhecida. Nenhuma resposta, evento ou contagem mostra o que está fora do alcance da aplicação. As escritas ficam na auditoria do escritório com `applicationId`, `applicationName` e `keyId`. Convites, pedidos de período e exportações (criar e baixar) também aparecem na Atividade do cliente.
 
 ## Regras do cliente
 
@@ -202,8 +216,9 @@ A escrita segue a mesma regra das leituras. O que a leitura esconde, a escrita r
 | `403` | `API_KEY_MISSING_OR_INVALID` | Gere outra `apiKey` em `POST /auth` e repita uma vez |
 | `403` | `APPLICATION_PRODUCT_FORBIDDEN`, `CONTADORES_NOT_ENABLED`, `ACCOUNT_CLOSED` | Use a aplicação certa ou ative o Contadores |
 | `403` | `PERMISSION_REQUIRED` | Falta o escopo da escrita na aplicação; peça a um proprietário ou administrador |
+| `403` | `MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS` | O `PUT` do de-para muda o `fallback` e a aplicação não tem acesso a toda a carteira; tire `fallback` do corpo |
 | `404` | `CLIENT_NOT_FOUND` | Mesma resposta para cliente inexistente, de outro escritório, fora da aplicação, arquivado, revogado ou em revisão |
-| `404` | `EXPORT_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `SCHEDULE_NOT_FOUND`, `ACCOUNT_NOT_FOUND` | O recurso não existe para a aplicação (mesma resposta para oculto) |
+| `404` | `EXPORT_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `SCHEDULE_NOT_FOUND`, `ACCOUNT_NOT_FOUND` | O recurso não existe para a aplicação (mesma resposta para o que está fora do alcance dela) |
 | `409` | `CLIENT_CNPJ_UNAVAILABLE`, `ACCOUNTING_TRIAL_COMPANY_LIMIT_REACHED` | CNPJ já cadastrado no escritório, ou limite de empresas do teste |
 | `409` | `CLIENT_ALREADY_LINKED`, `CONTACT_EMAIL_RECENTLY_CHANGED` | O cliente já tem conta; ou o e-mail mudou há menos de 24 h (`Retry-After`) |
 | `409` | `CLIENT_ALREADY_ARCHIVED`, `CLIENT_NOT_ARCHIVED` | Arquivar o que já está arquivado, ou restaurar o que não está |
