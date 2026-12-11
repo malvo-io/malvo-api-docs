@@ -3,7 +3,7 @@
   "info": {
     "title": "Malvo Contadores API",
     "version": "1.0.0",
-    "description": "API de leitura do escritório contábil. Só aceita token de aplicação do produto CONTADORES (POST /auth com clientId e clientSecret da app). Cada cliente aparece com as regras da política que ele aprovou: os mesmos lançamentos, a mesma descrição mascarada e o mesmo saldo que o escritório vê na tela. Lançamentos ocultos, regras do cliente, contadores de ocultos, investimentos e identidade nunca saem. Cada leitura de dados de um cliente fica registrada na Atividade do cliente. Ambiente Teste: o token de uma aplicação CONTADORES com environment=SANDBOX lê uma carteira fictícia, gerada em memória e igual em toda chamada do mesmo dia. Ela tem 4 clientes: período liberado (o mês anterior), sem período liberado (listas vazias), com lançamentos ocultos e descrições mascaradas (sem nenhum sinal na saída) e pausado (status PAUSED; o que já foi liberado continua legível, como em produção). O cliente revogado 5a0d0000-0000-4000-8000-000000000404 não aparece na lista e responde 404, como em produção. O token SANDBOX nunca vê clientes reais e não gera evento na Atividade. As respostas têm as mesmas chaves de produção."
+    "description": "API de leitura do escritório contábil. Só aceita token de aplicação do produto CONTADORES (POST /auth com clientId e clientSecret da app). Cada cliente aparece com as regras da política que ele aprovou: os mesmos lançamentos, a mesma descrição mascarada e o mesmo saldo que o escritório vê na tela. Lançamentos ocultos, regras do cliente e contadores de ocultos nunca saem. Faturas de cartão, investimentos, empréstimos e dados cadastrais só saem quando o cliente marca o tipo na política; um tipo não marcado responde a mesma lista vazia de um cliente que não tem o dado. Cada leitura de dados de um cliente fica registrada na Atividade do cliente. Ambiente Teste: o token de uma aplicação CONTADORES com environment=SANDBOX lê uma carteira fictícia, gerada em memória e igual em toda chamada do mesmo dia. Ela tem 4 clientes: período liberado (o mês anterior), sem período liberado (listas vazias), com lançamentos ocultos e descrições mascaradas (sem nenhum sinal na saída) e pausado (status PAUSED; o que já foi liberado continua legível, como em produção). O cliente revogado 5a0d0000-0000-4000-8000-000000000404 não aparece na lista e responde 404, como em produção. O token SANDBOX nunca vê clientes reais e não gera evento na Atividade. As respostas têm as mesmas chaves de produção."
   },
   "servers": [
     {
@@ -56,7 +56,7 @@
             }
           },
           "401": {
-            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -237,7 +237,7 @@
             }
           },
           "401": {
-            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -345,7 +345,7 @@
             }
           },
           "401": {
-            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -522,7 +522,439 @@
             }
           },
           "401": {
-            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/clients/{id}/credit-card-bills": {
+      "get": {
+        "operationId": "listContadoresClientCreditCardBills",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Faturas de cartão do recorte",
+        "description": "Só quando o cliente compartilha cartões. Faturas dos cartões visíveis ao escritório que vencem no período liberado (ou no período da política, no modo contínuo). Só id, cartão, vencimento e moeda: nenhum valor sai.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id do cliente (accounting_clients.id).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Faturas com compras visíveis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OfficeBill"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/clients/{id}/investments": {
+      "get": {
+        "operationId": "listContadoresClientInvestments",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Investimentos",
+        "description": "Só quando o cliente compartilha investimentos. Posições das conexões com conta visível ao escritório. Com liberações, é a foto tirada na última liberação; uma liberação antiga não muda. No modo contínuo, é a posição atual.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id do cliente (accounting_clients.id).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Investimentos visíveis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Investment"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/clients/{id}/loans": {
+      "get": {
+        "operationId": "listContadoresClientLoans",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Empréstimos e financiamentos",
+        "description": "Só quando o cliente compartilha empréstimos. Contratos das conexões com conta visível ao escritório. Com liberações, é a foto tirada na última liberação; uma liberação antiga não muda. No modo contínuo, é a posição atual.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id do cliente (accounting_clients.id).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contratos visíveis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Loan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contadores/v1/clients/{id}/identity": {
+      "get": {
+        "operationId": "listContadoresClientIdentity",
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "summary": "Dados cadastrais",
+        "description": "Só quando o cliente compartilha dados cadastrais. Um registro por conexão com conta visível ao escritório. Com liberações, é a foto tirada na última liberação; uma liberação antiga não muda. No modo contínuo, é a posição atual.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id do cliente (accounting_clients.id).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados cadastrais visíveis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Identity"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -641,7 +1073,7 @@
             }
           },
           "401": {
-            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -764,7 +1196,7 @@
             }
           },
           "401": {
-            "description": "App desativada ou apagada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED).",
+            "description": "App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1111,6 +1543,358 @@
             "format": "date-time"
           }
         }
+      },
+      "OfficeBill": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "accountId",
+          "dueDate",
+          "currencyCode"
+        ],
+        "description": "Fatura do cartão: qual cartão e quando vence. Nenhum valor sai, nem total, nem contagem de compras.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        }
+      },
+      "Investment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "itemId",
+          "type",
+          "subtype",
+          "name",
+          "code",
+          "isin",
+          "balance",
+          "amount",
+          "quantity",
+          "currencyCode",
+          "date",
+          "lastMonthRate",
+          "lastTwelveMonthsRate",
+          "annualRate",
+          "rate",
+          "rateType",
+          "fixedAnnualRate",
+          "dueDate",
+          "issueDate",
+          "issuer",
+          "issuerCNPJ",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "subtype": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "isin": {
+            "type": "string",
+            "nullable": true
+          },
+          "balance": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMonthRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "lastTwelveMonthsRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "annualRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "rateType": {
+            "type": "string",
+            "nullable": true
+          },
+          "fixedAnnualRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "issueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "issuer": {
+            "type": "string",
+            "nullable": true
+          },
+          "issuerCNPJ": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "description": "Posição de investimento. Data de compra, valor original e resgates não saem."
+      },
+      "Loan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "itemId",
+          "contractNumber",
+          "productName",
+          "type",
+          "kind",
+          "contractDate",
+          "contractAmount",
+          "currencyCode",
+          "dueDate",
+          "installmentPeriodicity",
+          "totalNumberOfInstallments",
+          "CET",
+          "amortizationScheduled",
+          "interestRates",
+          "contractedFees",
+          "contractedFinanceCharges",
+          "outstandingBalance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contractNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string"
+          },
+          "contractDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "contractAmount": {
+            "type": "number",
+            "nullable": true
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "installmentPeriodicity": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalNumberOfInstallments": {
+            "type": "number",
+            "nullable": true
+          },
+          "CET": {
+            "type": "number",
+            "nullable": true
+          },
+          "amortizationScheduled": {
+            "type": "string",
+            "nullable": true
+          },
+          "interestRates": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "contractedFees": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "contractedFinanceCharges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "outstandingBalance": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "description": "Contrato: dados do contrato, saldo devedor e taxas. Parcelas pagas, pagamentos, liberação do crédito e quitação não saem."
+      },
+      "Identity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "itemId",
+          "fullName",
+          "companyName",
+          "document",
+          "documentType",
+          "taxNumber",
+          "birthDate",
+          "jobTitle",
+          "socialName",
+          "establishmentCode",
+          "establishmentName",
+          "addresses",
+          "phoneNumbers",
+          "emails",
+          "relations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "document": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "taxNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "jobTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "socialName": {
+            "type": "string",
+            "nullable": true
+          },
+          "establishmentCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "establishmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "phoneNumbers": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Dados cadastrais, lista fechada de campos. Relacionamentos financeiros, qualificações e perfil de investidor não saem."
       }
     }
   }
