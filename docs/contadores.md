@@ -173,6 +173,10 @@ No `PUT .../account-mapping`:
 
 No `PATCH /contadores/v1/export-schedules/{id}`, as contas só são conferidas quando `accountIds` vem no corpo. Pausar (`{"active": false}`) e mudar outro campo sempre funcionam. Com `accountIds`, uma conta que a aplicação não vê responde `404 ACCOUNT_NOT_FOUND`.
 
+Quando a agenda roda, uma conta de `accountIds` que não está mais disponível para a aplicação faz a execução falhar, sem arquivo. O `lastError` é sempre o mesmo, qualquer que seja o motivo.
+
+No `POST /contadores/v1/exports` e nas agendas, o arquivo traz só as contas pedidas em `accountIds`, em todos os formatos. Sem `accountIds`, ele traz todas as contas disponíveis para a aplicação.
+
 ### Limites
 
 Além dos 300 por minuto por aplicação, cada escrita tem limite próprio. "Por dia" vira à meia-noite de São Paulo. O `429` traz `Retry-After` em segundos.
