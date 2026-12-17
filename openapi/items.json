@@ -18,7 +18,7 @@
   "tags": [
     {
       "name": "Items",
-      "description": "Um **Item** representa uma conexão entre um usuário e um Connector. Mantém o vínculo com os consentimentos e é o ponto de entrada para os produtos anunciados pelo conector.\n\n**Histórico e delta:** no Brasil, a criação recupera até 365 dias e o delta usa sobreposição aproximada de 3 dias. No Open Banking internacional, a primeira coleta busca o maior histórico disponível, as seguintes usam sobreposição de 90 dias e uma reconciliação completa é tentada a cada 30 dias. O auto-sync atualiza conforme a frequência do Item; `nextAutoSyncAt` indica a próxima execução. Items de sandbox inativos por mais de 30 dias são removidos.\n\n**Máquina de estados:** `POST /items` cria o Item em `status=CREATING`. A Malvo move `status` para `UPDATING`/`LOGIN_IN_PROGRESS`. Durante o redirect, `status=LOGIN_IN_PROGRESS` e `executionStatus=USER_AUTHORIZATION_PENDING`; depois coleta os produtos e termina com `status=UPDATED` (sucesso ou parcial) ou `OUTDATED`/`LOGIN_ERROR`. `PATCH /items/{id}` e o modo Update renovam a conexão no mesmo Item. `DELETE /items/{id}` conclui ou registra duravelmente a desconexão upstream antes da exclusão local.\n\n**Privacidade:** sempre exponha \"Desconectar banco / Revogar consentimento\". Parâmetros da autorização e respostas de MFA encaminhados ao provedor são transitórios e não ficam persistidos no Item. Não há `GET /items`; armazene ids indexados por `clientUserId`."
+      "description": "Um **Item** representa uma conexão entre um usuário e um Connector. Mantém o vínculo com os consentimentos e é o ponto de entrada para os produtos anunciados pelo conector.\n\n**Histórico e delta:** no Brasil, a criação recupera até 365 dias e o delta usa sobreposição aproximada de 3 dias. No Open Banking internacional, a primeira coleta busca o maior histórico disponível, as seguintes usam sobreposição de 90 dias e uma reconciliação completa é tentada a cada 30 dias. O auto-sync atualiza conforme a frequência do Item; `nextAutoSyncAt` indica a próxima execução. Items de sandbox inativos por mais de 30 dias são removidos.\n\n**Máquina de estados:** `POST /items` cria o Item em `status=CREATING`. A Malvo move `status` para `UPDATING`/`LOGIN_IN_PROGRESS`. Durante o redirect, `status=LOGIN_IN_PROGRESS` e `executionStatus=USER_AUTHORIZATION_PENDING`; no Open Finance Brasil, o retorno do banco só consulta o status e a coleta começa após confirmação `AUTHORISED`, com emissão de `item/login_succeeded` uma vez por autorização; depois coleta os produtos e termina com `status=UPDATED` (sucesso ou parcial) ou `OUTDATED`/`LOGIN_ERROR`. `PATCH /items/{id}` e o modo Update renovam a conexão no mesmo Item. `DELETE /items/{id}` conclui ou registra duravelmente a desconexão upstream antes da exclusão local.\n\n**Privacidade:** sempre exponha \"Desconectar banco / Revogar consentimento\". Parâmetros da autorização e respostas de MFA encaminhados ao provedor são transitórios e não ficam persistidos no Item. Não há `GET /items`; armazene ids indexados por `clientUserId`."
     }
   ],
   "paths": {
@@ -42,10 +42,19 @@
             }
           },
           "403": {
-            "description": "API key inválida ou acesso à produção bloqueado."
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Aplicação ou item não encontrado no escopo da API key."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       },
@@ -85,7 +94,7 @@
             }
           },
           "403": {
-            "description": "API key inválida ou acesso à produção bloqueado."
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Aplicação ou item não encontrado no escopo da API key."
@@ -95,6 +104,15 @@
           },
           "409": {
             "description": "CLIENT_HAS_ITEM_UPDATES_DISABLED: atualizações bloqueadas para a aplicação."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         },
         "requestBody": {
@@ -164,10 +182,19 @@
             }
           },
           "403": {
-            "description": "API key inválida ou acesso à produção bloqueado."
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Aplicação ou item não encontrado no escopo da API key."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         },
         "parameters": [
@@ -201,7 +228,7 @@
             }
           },
           "403": {
-            "description": "API key inválida ou acesso à produção bloqueado."
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Aplicação ou item não encontrado no escopo da API key."
@@ -211,6 +238,15 @@
           },
           "409": {
             "description": "CLIENT_HAS_ITEM_UPDATES_DISABLED: atualizações bloqueadas para a aplicação."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsItemsPatch"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         },
         "parameters": [
@@ -281,7 +317,7 @@
               },
               "examples": {
                 "directSandbox": {
-                  "summary": "Connector de sandbox (user/password)",
+                  "summary": "Connector direto/sandbox (user/password)",
                   "value": {
                     "connectorId": 0,
                     "parameters": {
@@ -304,7 +340,7 @@
                     "clientUserId": "my-user-42"
                   }
                 },
-                "internationalOpenBanking": {
+                "enableBankingAIS": {
                   "summary": "Open Banking internacional (sem credencial bancária)",
                   "value": {
                     "connectorId": 742,
@@ -321,7 +357,7 @@
         },
         "responses": {
           "201": {
-            "description": "Item criado. O corpo é o objeto Item completo (§4.1). Para connectors regulados aguardando OAuth, `status=LOGIN_IN_PROGRESS` e `executionStatus=USER_AUTHORIZATION_PENDING` até o usuário concluir o consentimento.",
+            "description": "Item criado. O corpo é o objeto Item completo (schema `Item`). Para connectors regulados aguardando OAuth, `status=LOGIN_IN_PROGRESS` e `executionStatus=USER_AUTHORIZATION_PENDING` até o usuário concluir o consentimento.",
             "content": {
               "application/json": {
                 "schema": {
@@ -361,22 +397,10 @@
             }
           },
           "402": {
-            "description": "Saldo de créditos pré-pagos zerado (`CREDITS_EXHAUSTED`). Novas conexões ficam pausadas até a recarga; os dados existentes continuam acessíveis. Ativo para contas novas desde 04/10/2026 e para as existentes a partir de 01/12/2026 — veja [Créditos pré-pagos](/dashboard/credits).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GlobalErrorResponse"
-                },
-                "example": {
-                  "code": 402,
-                  "message": "Prepaid credits exhausted",
-                  "codeDescription": "CREDITS_EXHAUSTED"
-                }
-              }
-            }
+            "$ref": "#/components/responses/PaymentRequiredNewConnection"
           },
           "400": {
-            "description": "Parâmetros inválidos. O corpo traz `errors[]` com `code`, `message` e `parameter` (§2.3).",
+            "description": "VALIDATION_ERROR com o detalhe em message; sem errors[]. Parâmetros estruturados podem ser validados previamente em POST /connectors/{id}/validate.",
             "content": {
               "application/json": {
                 "schema": {
@@ -384,14 +408,8 @@
                 },
                 "example": {
                   "code": 400,
-                  "message": "Invalid parameters",
-                  "errors": [
-                    {
-                      "code": "INVALID_PARAMETER",
-                      "message": "cpf must match pattern ^\\d{11}$",
-                      "parameter": "cpf"
-                    }
-                  ]
+                  "message": "connectorId is required",
+                  "codeDescription": "VALIDATION_ERROR"
                 }
               }
             }
@@ -494,6 +512,25 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "200": {
+            "description": "Item existente reutilizado quando avoidDuplicates encontra correspondência.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           }
         }
       }
@@ -519,7 +556,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Objeto Item completo (§4.1).",
+            "description": "Objeto Item completo (schema `Item`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -537,7 +574,7 @@
                     "isSandbox": false
                   },
                   "status": "UPDATED",
-                  "executionStatus": "PARTIAL_SUCCESS",
+                  "executionStatus": "SUCCESS",
                   "createdAt": "2025-01-01T12:00:00.000Z",
                   "updatedAt": "2025-01-02T08:00:00.000Z",
                   "lastUpdatedAt": "2025-01-02T08:00:00.000Z",
@@ -552,9 +589,9 @@
                     "creditCards": { "isUpdated": true, "lastUpdatedAt": "2025-01-02T08:00:00.000Z", "warnings": [] },
                     "transactions": {
                       "isUpdated": false,
-                      "lastUpdatedAt": null,
+                      "lastUpdatedAt": "2025-01-01T08:00:00.000Z",
                       "warnings": [
-                        { "code": "QUOTA_LIMITED", "message": "daily Open Finance operational quota reached for ACCOUNT_TX_RECENT; served from cache", "providerMessage": null }
+                        { "code": "423", "message": "Open Finance monthly rate limit reached for transactions", "providerMessage": null }
                       ]
                     },
                     "investments": null,
@@ -583,6 +620,18 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenWidget"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       },
@@ -622,7 +671,7 @@
         },
         "responses": {
           "200": {
-            "description": "Item agora em `UPDATING` ou, quando um novo consentimento foi iniciado, em `LOGIN_IN_PROGRESS` com a URL efêmera em `connector.oauthUrl`. O corpo é o objeto Item completo (§4.1).",
+            "description": "Item agora em `UPDATING` ou, quando um novo consentimento foi iniciado, em `LOGIN_IN_PROGRESS` com a URL efêmera em `connector.oauthUrl`. O corpo é o objeto Item completo (schema `Item`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -660,7 +709,7 @@
             }
           },
           "400": {
-            "description": "Validação (`errors[]`) ou `ITEM_ORIGINAL_CONNECTED_WITH_DIFFERENT_ACCOUNT` (usuário deve reconectar com a conta original).",
+            "description": "VALIDATION_ERROR com o detalhe em message; sem errors[]. Parâmetros estruturados podem ser validados previamente em POST /connectors/{id}/validate.",
             "content": {
               "application/json": {
                 "schema": {
@@ -668,14 +717,8 @@
                 },
                 "example": {
                   "code": 400,
-                  "message": "Invalid parameters",
-                  "errors": [
-                    {
-                      "code": "INVALID_PARAMETER",
-                      "message": "cpf must match pattern ^\\d{11}$",
-                      "parameter": "cpf"
-                    }
-                  ]
+                  "message": "products must contain at least one product",
+                  "codeDescription": "VALIDATION_ERROR"
                 }
               }
             }
@@ -747,20 +790,16 @@
             }
           },
           "429": {
-            "description": "Limite de 20 requisições/min por IP excedido (veja o header `Retry-After` em segundos).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GlobalErrorResponse"
-                },
-                "example": {
-                  "code": 429,
-                  "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
-                  "codeDescription": "TOO_MANY_REQUESTS",
-                  "data": {}
-                }
-              }
-            }
+            "$ref": "#/components/responses/TooManyRequestsItemsPatch"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequiredNewConnection"
           }
         }
       },
@@ -768,7 +807,7 @@
         "tags": ["Items"],
         "operationId": "deleteItem",
         "summary": "Deletar item / revogar consentimento",
-        "description": "Remove o item e revoga o consentimento Open Finance correspondente. Após a deleção, `GET /items/{id}` retorna `404` e **todos os dados vinculados (contas, transações, etc.) tornam-se permanentemente inacessíveis pela API**.\n\n**LGPD / Open Finance (obrigatório):** integradores devem sempre expor uma ação \"Desconectar banco / Revogar consentimento\" que chama este endpoint, sempre disponível ao usuário, para conformidade com a regulação de Open Banking. O usuário ainda pode revogar o registro de consentimento separadamente do lado do banco.",
+        "description": "Remove o item e revoga o consentimento Open Finance correspondente. Após a deleção, `GET /items/{id}` retorna `404` e **todos os dados vinculados (contas, transações, etc.) tornam-se permanentemente inacessíveis pela API**.\n\n**LGPD / Open Finance (obrigatório):** integradores devem sempre expor uma ação \"Desconectar banco / Revogar consentimento\" que chama este endpoint, sempre disponível ao usuário, para conformidade com a regulação de Open Banking. O usuário ainda pode revogar o registro de consentimento separadamente do lado do banco.\n\n**Revogação assíncrona:** se o provedor recusar a revogação no momento, a deleção é concluída mesmo assim (`204`, com o webhook `item/deleted`) e a revogação fica pendente, com novas tentativas automáticas até o provedor confirmar. Nesse intervalo o consentimento aparece com status `REVOCATION_PENDING` em `GET /consents/{id}`; quando o provedor confirma, `REVOKED`.\n\n**Esgotamento das tentativas:** as novas tentativas seguem o intervalo de 1 min, 5 min, 15 min, 1 h, 6 h, 12 h e 24 h (cerca de 43 horas no total). Se o provedor ainda recusar depois da última, as tentativas automáticas param e a revogação fica a cargo da equipe da Malvo. O item continua deletado e o consentimento continua `REVOCATION_PENDING`, sem coletar dados, até a revogação ser confirmada; ele não volta a `AUTHORISED`.\n\n**`503 ITEM_DELETION_TEMPORARILY_UNAVAILABLE`:** a Malvo não conseguiu registrar a deleção. Nada foi removido; repita o mesmo `DELETE` depois do intervalo do cabeçalho `Retry-After` (segundos). Esta rota segue aceita mesmo com a conta em atraso ou sem o aceite do plano, para o usuário sempre poder revogar.",
         "parameters": [
           {
             "name": "id",
@@ -800,6 +839,43 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "description": "Falha ao desconectar/purgar. Não considere excluído antes do 204."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "description": "`ITEM_DELETION_TEMPORARILY_UNAVAILABLE`: a Malvo não conseguiu registrar a deleção. Nada foi removido; repita o mesmo `DELETE` depois de `Retry-After` segundos.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos a esperar antes de repetir o `DELETE` (30).",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalErrorResponse"
+                },
+                "example": {
+                  "code": 503,
+                  "message": "the item deletion could not be recorded. Retry the same DELETE after the Retry-After interval.",
+                  "codeDescription": "ITEM_DELETION_TEMPORARILY_UNAVAILABLE",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           }
         }
       }
@@ -853,6 +929,18 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsItemsPatch"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -862,7 +950,7 @@
         "tags": ["Items"],
         "operationId": "refreshItem",
         "summary": "Refresh simples do item",
-        "description": "Dispara um re-sync sem alterar credenciais. Corpo vazio. No Open Finance brasileiro, a execução sempre avalia a janela corrente de transações (aproximadamente os últimos 7 dias) e consulta o provedor imediatamente enquanto houver capacidade no balde diário daquela rota e recurso. Não existe intervalo entre as chamadas permitidas: em uma capacidade de 10 chamadas/dia, as chamadas 1 a 10 podem ser consecutivas e somente a 11ª fica bloqueada até a virada do dia brasileiro. O contador independe da configuração de auto-sync, embora auto-sync e refresh manual compartilhem a capacidade efetivamente consumida no Open Finance. A cota mensal absoluta e o cooldown da instituição continuam valendo; quando o balde diário está esgotado, mantém o último valor coletado e a execução termina como `PARTIAL_SUCCESS`, com o aviso `QUOTA_LIMITED` em `statusDetail` e, se a família não leu nada, `isUpdated: false` e `lastUpdatedAt: null`. Não responde `409` por sincronização em andamento: chamadas repetidas se juntam numa única execução; o `409` aqui é só `ITEM_NEEDS_RECONSENT` ou `CLIENT_HAS_ITEM_UPDATES_DISABLED`. Prefira este endpoint (ou `PATCH`) a criar um item novo — items novos consomem cota da rede Open Finance.",
+        "description": "Dispara um re-sync sem alterar credenciais. Corpo vazio. No Open Finance brasileiro, a execução sempre avalia a janela corrente de transações (aproximadamente os últimos 7 dias) e consulta o provedor imediatamente enquanto houver capacidade no balde diário daquela rota e recurso. Não existe intervalo entre as chamadas permitidas: em uma capacidade de 10 chamadas/dia, as chamadas 1 a 10 podem ser consecutivas e somente a 11ª fica bloqueada até a virada do dia brasileiro. O contador independe da configuração de auto-sync, embora auto-sync e refresh manual compartilhem a capacidade efetivamente consumida no Open Finance. A cota mensal absoluta e o cooldown da instituição continuam valendo; quando o balde diário está esgotado, mantém o último valor coletado. Não responde `409` por sincronização em andamento: chamadas repetidas se juntam numa única execução; o `409` aqui é só `ITEM_NEEDS_RECONSENT` ou `CLIENT_HAS_ITEM_UPDATES_DISABLED`. Prefira este endpoint (ou `PATCH`) a criar um item novo — items novos consomem cota da rede Open Finance.",
         "parameters": [
           {
             "name": "id",
@@ -890,7 +978,7 @@
         },
         "responses": {
           "200": {
-            "description": "Item agora em `UPDATING`. O corpo é o objeto Item completo (§4.1).",
+            "description": "Item agora em `UPDATING`. O corpo é o objeto Item completo (schema `Item`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -954,6 +1042,18 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -994,7 +1094,7 @@
         },
         "responses": {
           "200": {
-            "description": "Execução retomada (`LOGIN_MFA_IN_PROGRESS`). O corpo é o objeto Item completo (§4.1).",
+            "description": "Execução retomada (`LOGIN_MFA_IN_PROGRESS`). O corpo é o objeto Item completo (schema `Item`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1060,6 +1160,100 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
+        }
+      }
+    },
+    "/items/{id}/sandbox/close-bill": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "operationId": "closeSandboxBill",
+        "summary": "Avança o fechamento da fatura no sandbox local",
+        "description": "Somente aplicação SANDBOX e conector local 0–99. Agenda sincronização; aguarde item/updated. Não fecha faturas de bancos reais.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avanço realizado e sincronização enfileirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ITEM_NOT_SANDBOX."
+          },
+          "403": {
+            "description": "SANDBOX_ONLY ou autenticação inválida. Também: `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalErrorResponse"
+                },
+                "examples": {
+                  "apiKeyMissingOrInvalid": {
+                    "summary": "Chave ausente, inválida ou vencida",
+                    "value": {
+                      "code": 403,
+                      "message": "Missing or invalid authorization token",
+                      "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                      "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                    }
+                  },
+                  "teamSuspended": {
+                    "summary": "Conta indisponível",
+                    "value": {
+                      "code": 403,
+                      "message": "Team is suspended",
+                      "codeDescription": "TEAM_SUSPENDED",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item inexistente."
+          },
+          "409": {
+            "description": "CLIENT_HAS_ITEM_UPDATES_DISABLED ou SANDBOX_CLOSE_BILL_CONFLICT; neste último, Retry-After: 1."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -1120,7 +1314,7 @@
       },
       "StatusEnum": {
         "type": "string",
-        "description": "Estado do item (nível do item).\n\n- `CREATING`: registro criado, execução ainda não iniciada (não terminal).\n- `UPDATING`: conexão sincronizando com o provedor (não terminal).\n- `LOGIN_IN_PROGRESS`: autenticando na instituição (não terminal).\n- `WAITING_USER_INPUT`: pausado aguardando uma entrada do usuário, tipicamente token MFA.\n- `WAITING_USER_ACTION`: pausado aguardando uma ação fora do formulário, como aprovar no aplicativo da instituição.\n- `UPDATED`: último sync concluído com sucesso (possivelmente parcial — verifique `executionStatus` e `statusDetail`); terminal até o próximo sync.\n- `OUTDATED`: parâmetros validados mas a execução falhou; retriável; terminal até nova tentativa.\n- `LOGIN_ERROR`: credenciais inválidas; o usuário deve reautenticar; terminal até atualizar as credenciais.",
+        "description": "Estado do item (nível do item).\n\n- `CREATING`: registro criado, execução ainda não iniciada (não terminal).\n- `UPDATING`: conexão sincronizando com o provedor (não terminal).\n- `LOGIN_IN_PROGRESS`: autenticando na instituição (não terminal).\n- `WAITING_USER_INPUT`: pausado aguardando uma entrada do usuário, tipicamente token MFA.\n- `WAITING_USER_ACTION`: pausado aguardando uma ação fora do formulário, como aprovar no aplicativo da instituição.\n- `UPDATED`: último sync concluído com sucesso (possivelmente parcial — verifique `executionStatus` e `statusDetail`); terminal até o próximo sync.\n- `OUTDATED`: parâmetros validados mas a execução falhou; retriável; terminal até nova tentativa.\n- `LOGIN_ERROR`: falha de login ou autorização; consulte `error.code`. No Open Finance Brasil, inclui rejeição antes de o consentimento ficar ativo; tente nova autorização no mesmo Item.",
         "enum": [
           "CREATING",
           "UPDATING",
@@ -1134,7 +1328,7 @@
       },
       "ExecutionStatusEnum": {
         "type": "string",
-        "description": "Estado detalhado da última execução.\n\n**Transitivos (em andamento):** `CREATED` (execução na fila), `LOGIN_IN_PROGRESS` (autenticando, até 5 minutos), `LOGIN_MFA_IN_PROGRESS` (validando token MFA), `ACCOUNTS_IN_PROGRESS` (coletando contas), `CREDITCARDS_IN_PROGRESS` (coletando cartões), `TRANSACTIONS_IN_PROGRESS` (coletando transações), `INVESTMENT_TRANSACTIONS_IN_PROGRESS` (coletando transações de investimento), `PAYMENT_DATA_IN_PROGRESS` (coletando metadados de pagamento das transações — ainda agregação de dados, NÃO iniciação), `IDENTITY_IN_PROGRESS` (coletando identidade), `MERGING` (analisando e armazenando dados coletados).\n\n**Intermediários (bloqueados):** `WAITING_USER_INPUT` (aguardando entrada do usuário — tipicamente token MFA), `WAITING_USER_ACTION` (aguardando ação na instituição) e `USER_AUTHORIZATION_PENDING` (aguardando autorização — aprovação de dispositivo ou redirect regulado ainda não concluído).\n\n**Finais — sucesso:** `SUCCESS` (todos os produtos solicitados recuperados), `PARTIAL_SUCCESS` (alguns produtos falharam ou foram limitados pela cota — inspecione `statusDetail` por produto; uma leitura recusada pela cota operacional da Malvo, mensal ou diária, deixa a execução em `PARTIAL_SUCCESS` com o aviso `QUOTA_LIMITED`, inclusive quando só a cota diária das transações correntes se esgotou, caso que antes terminava como `SUCCESS` sem aviso).\n\n**Finais — erro:** `ERROR` (erro de conexão inesperado), `MERGE_ERROR` (dados coletados mas falha ao armazenar/mesclar), `INVALID_CREDENTIALS` (autenticação falhou), `INVALID_CREDENTIALS_MFA` (token MFA incorreto ou expirado), `USER_INPUT_TIMEOUT` (a entrada pedida ao usuário expirou), `ALREADY_LOGGED_IN` (sessão ativa na instituição bloqueia novo login), `SITE_NOT_AVAILABLE` (instituição fora do ar), `ACCOUNT_LOCKED` (conta bloqueada na instituição), `ACCOUNT_NEEDS_ACTION` (ação manual necessária na instituição — veja `userAction`), `ACCOUNT_CREDENTIALS_RESET` (instituição força reset de senha), `USER_NOT_SUPPORTED` (tipo de conta não suportado pelo connector), `CONNECTION_ERROR` (não foi possível alcançar a instituição), `USER_AUTHORIZATION_NOT_GRANTED` (usuário rejeitou o consentimento), `USER_AUTHORIZATION_REVOKED` (usuário revogou o consentimento na instituição).",
+        "description": "Estado detalhado da última execução.\n\n**Transitivos (em andamento):** `CREATED` (execução na fila), `LOGIN_IN_PROGRESS` (autenticando, até 5 minutos), `LOGIN_MFA_IN_PROGRESS` (validando token MFA), `ACCOUNTS_IN_PROGRESS` (coletando contas), `CREDITCARDS_IN_PROGRESS` (coletando cartões), `TRANSACTIONS_IN_PROGRESS` (coletando transações), `INVESTMENT_TRANSACTIONS_IN_PROGRESS` (coletando transações de investimento), `PAYMENT_DATA_IN_PROGRESS` (coletando metadados de pagamento das transações — ainda agregação de dados, NÃO iniciação), `IDENTITY_IN_PROGRESS` (coletando identidade), `MERGING` (analisando e armazenando dados coletados).\n\n**Intermediários (bloqueados):** `WAITING_USER_INPUT` (aguardando entrada do usuário — tipicamente token MFA), `WAITING_USER_ACTION` (aguardando ação na instituição) e `USER_AUTHORIZATION_PENDING` (aguardando autorização — aprovação de dispositivo ou redirect regulado ainda não concluído).\n\n**Finais — sucesso:** `SUCCESS` (todos os produtos solicitados recuperados), `PARTIAL_SUCCESS` (alguns produtos falharam — inspecione `statusDetail` por produto).\n\n**Finais — erro:** `ERROR` (erro de conexão inesperado), `MERGE_ERROR` (dados coletados mas falha ao armazenar/mesclar), `INVALID_CREDENTIALS` (autenticação falhou), `INVALID_CREDENTIALS_MFA` (token MFA incorreto ou expirado), `USER_INPUT_TIMEOUT` (a entrada pedida ao usuário expirou), `ALREADY_LOGGED_IN` (sessão ativa na instituição bloqueia novo login), `SITE_NOT_AVAILABLE` (instituição fora do ar), `ACCOUNT_LOCKED` (conta bloqueada na instituição), `ACCOUNT_NEEDS_ACTION` (ação manual necessária na instituição — veja `userAction`), `ACCOUNT_CREDENTIALS_RESET` (instituição força reset de senha), `USER_NOT_SUPPORTED` (tipo de conta não suportado pelo connector), `CONNECTION_ERROR` (não foi possível alcançar a instituição), `USER_AUTHORIZATION_NOT_GRANTED` (consentimento não autorizado), `USER_AUTHORIZATION_REVOKED` (consentimento que já esteve ativo foi revogado, rejeitado ou expirou).",
         "enum": [
           "CREATED",
           "LOGIN_IN_PROGRESS",
@@ -1240,12 +1434,12 @@
         "properties": {
           "isUpdated": {
             "type": "boolean",
-            "description": "Se o produto recebeu dados do provedor nesta execução. É `false` quando a coleta da família falhou e também quando todas as leituras dela foram recusadas pela cota operacional da Malvo, mensal ou diária (aviso `QUOTA_LIMITED`), mesmo que o resto tenha sido pulado por cadência. Nesses casos, os dados servidos continuam sendo os da última coleta. Uma família que leu qualquer coisa nesta execução continua `true`."
+            "description": "Se o produto foi atualizado nesta execução."
           },
           "lastUpdatedAt": {
             "type": ["string", "null"],
             "format": "date-time",
-            "description": "Horário em que o produto foi atualizado nesta execução. É `null` sempre que `isUpdated` é `false`, inclusive quando o ciclo só bateu na cota (`QUOTA_LIMITED`): o horário da coleta anterior não é repetido aqui. Quando a família é apenas pulada por cadência, sem chamadas nem avisos, o detalhe da execução anterior é mantido como estava. Para saber quando o item foi sincronizado pela última vez, use o `lastUpdatedAt` do item."
+            "description": "Horário da última atualização bem-sucedida deste produto."
           },
           "warnings": {
             "type": "array",
@@ -1259,7 +1453,7 @@
       },
       "ProductWarning": {
         "type": "object",
-        "description": "Aviso de produto. No Open Finance brasileiro, `QUOTA_LIMITED` indica que a cota operacional da Malvo recusou uma leitura: a cota mensal do item ou a cota diária de chamadas das transações correntes, que renova na virada do dia no horário de Brasília. A família é servida do cache, o aviso aparece uma única vez por família e a execução termina como `PARTIAL_SUCCESS`. A próxima execução depois da renovação da cota volta a ler normalmente. `PROVIDER_TEMPORARILY_UNAVAILABLE` indica um limite ou indisponibilidade temporária da própria instituição. No fluxo internacional, falhas parciais usam `PROVIDER_PARTIAL`. Conectores de sandbox podem usar `001`/`002`/`003`.",
+        "description": "Aviso de produto. No Brasil, códigos têm prefixos por família e a cota mensal usa `423`. No fluxo internacional, falhas parciais usam `PROVIDER_PARTIAL`. Conectores de sandbox podem usar `001`/`002`/`003`.",
         "properties": {
           "code": {
             "type": "string",
@@ -1344,7 +1538,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Classificação do erro (espelha os valores finais de erro de `executionStatus`)."
+            "description": "Classificação do erro. Pode diferir de `executionStatus`: `OPEN_FINANCE_CONSENT_REJECTED_BY_INSTITUTION` usa `CONNECTION_ERROR`, com `status: LOGIN_ERROR`, quando a instituição rejeita o consentimento antes de ficar ativo. `USER_AUTHORIZATION_NOT_GRANTED` indica consentimento não autorizado; `USER_AUTHORIZATION_REVOKED` é reservado ao consentimento que já esteve ativo. Consulte /reference/error-codes#rejeição-e-revogação-de-consentimento."
           },
           "message": {
             "type": "string",
@@ -1372,7 +1566,7 @@
       },
       "ItemParameter": {
         "type": "object",
-        "description": "Quando `status = WAITING_USER_INPUT`: descritor da credencial (shape de §3.4) que o usuário deve preencher agora (ex.: o campo do token MFA, incluindo `expiresAt` quando o desafio é temporizado). `null` caso contrário.",
+        "description": "Quando `status = WAITING_USER_INPUT`: descritor da credencial (formato `CredentialDescriptor`, o mesmo de `GET /connectors/{id}`) que o usuário deve preencher agora (ex.: o campo do token MFA, incluindo `expiresAt` quando o desafio é temporizado). `null` caso contrário.",
         "additionalProperties": true
       },
       "UserAction": {
@@ -1398,7 +1592,7 @@
       },
       "Item": {
         "type": "object",
-        "description": "Objeto Item completo (§4.1).",
+        "description": "Objeto Item completo (schema `Item`).",
         "properties": {
           "id": {
             "type": "string",
@@ -1464,7 +1658,7 @@
               { "$ref": "#/components/schemas/StatusDetail" },
               { "type": "null" }
             ],
-            "description": "Detalhamento por produto (§4.4). `null` até a primeira execução completar."
+            "description": "Detalhamento por produto. `null` até a primeira execução completar."
           },
           "error": {
             "oneOf": [
@@ -1570,26 +1764,44 @@
           "reconsent": {
             "type": "boolean",
             "description": "Força um novo consentimento Open Finance mesmo que o item ainda pareça saudável, retornando uma nova `connector.oauthUrl`. Use quando o usuário final pedir para reconectar: um consentimento derrubado no banco pode continuar lendo como ativo aqui até a releitura no detentor confirmar o contrário, e sem esta flag o PATCH degrada para um re-sync simples e responde sem URL de autorização. Ignorado em conectores sandbox/diretos, que não emitem consentimento."
+          },
+          "clientUserId": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "Expansão de produtos Open Finance exige nova autorização do usuário."
           }
         }
       },
       "ItemMfa": {
-        "type": "object",
-        "description": "Corpo de envio de token MFA (`POST /items/{id}/mfa`). O token vai aninhado dentro de `parameters`.",
-        "properties": {
-          "parameters": {
+        "description": "Mapa plano de strings; também aceita o wrapper parameters por compatibilidade. Nomes iniciados por _ são reservados.",
+        "anyOf": [
+          {
             "type": "object",
-            "description": "Mapa de parâmetros de MFA preenchidos pelo usuário.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          {
+            "type": "object",
             "properties": {
-              "token": {
-                "type": "string",
-                "description": "Token de MFA fornecido pelo usuário."
+              "parameters": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
               }
             },
-            "required": ["token"]
+            "required": [
+              "parameters"
+            ]
           }
-        },
-        "required": ["parameters"]
+        ]
       },
       "ItemIsAlreadyUpdatingError": {
         "type": "object",
@@ -1670,7 +1882,7 @@
       },
       "GlobalErrorResponse": {
         "type": "object",
-        "description": "Envelope de erro padrão usado em todas as respostas não-2xx (§2).",
+        "description": "Envelope de erro padrão usado em todas as respostas não-2xx.",
         "properties": {
           "code": {
             "type": "integer",
@@ -1688,6 +1900,14 @@
             "type": "object",
             "additionalProperties": true,
             "description": "Contexto extra (livre)."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador extra do erro, presente só em `API_KEY_MISSING_OR_INVALID`."
           }
         },
         "required": ["code", "message"],
@@ -1699,50 +1919,404 @@
       },
       "ValidationErrorResponse": {
         "type": "object",
-        "description": "Corpo de erro de validação (HTTP 400) em `POST /items` e `PATCH /items/{id}`. O array `errors[]` é adicional aos campos do envelope padrão (§2.3).",
+        "description": "VALIDATION_ERROR usa o envelope padrão; falhas de parâmetros são resumidas em message, sem errors[]. Para validação estruturada use POST /connectors/{id}/validate.",
         "properties": {
           "code": {
             "type": "integer",
-            "description": "Espelha o código HTTP (400)."
+            "description": "Espelha o código HTTP."
           },
           "message": {
             "type": "string",
-            "description": "Descrição legível."
+            "description": "Descrição legível. NÃO é estável — nunca faça parse."
           },
-          "errors": {
-            "type": "array",
-            "description": "Lista de falhas de validação de parâmetros.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "string",
-                  "description": "Classificação do erro."
-                },
-                "message": {
-                  "type": "string",
-                  "description": "O que falhou."
-                },
-                "parameter": {
-                  "type": "string",
-                  "description": "Nome do campo que causou o erro."
+          "codeDescription": {
+            "type": "string",
+            "description": "Discriminador estável e legível por máquina (SCREAMING_SNAKE_CASE). Clientes ramificam neste valor, então deve corresponder exatamente."
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Contexto extra (livre)."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Correlação com X-Request-ID."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador adicional presente em API_KEY_MISSING_OR_INVALID."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "example": {
+          "code": 400,
+          "message": "connectorId is required",
+          "codeDescription": "VALIDATION_ERROR"
+        }
+      },
+      "PaymentRequiredError": {
+        "type": "object",
+        "description": "Erro `402` da cobrança e dos planos de Open Finance. Os campos `invoiceUrl`, `billingUrl` e `retryAfterSeconds` vêm só em `BILLING_ACCESS_SUSPENDED`; `data` vem só em `PLAN_CONSENT_LIMIT_REACHED`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 402
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto em português para o dono da conta. Pode mudar; não compare."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "BILLING_ACCESS_SUSPENDED",
+              "PLAN_ACCEPTANCE_REQUIRED",
+              "PLAN_CONSENT_LIMIT_REACHED",
+              "CREDITS_EXHAUSTED"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "data": {
+            "type": "object",
+            "description": "Só em `PLAN_CONSENT_LIMIT_REACHED`.",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ],
+                "description": "Plano da conta. `business` aparece quando a volta ao Personal já foi pedida e o limite já vale."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Consentimentos ativos permitidos.",
+                "example": 10
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos ativos agora.",
+                "example": 10
+              }
+            }
+          },
+          "invoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Fatura vencida mais antiga, para pagar. `null` quando não há link."
+          },
+          "billingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Página de cobrança do painel."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "Igual ao cabeçalho `Retry-After`.",
+            "example": 3600
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "clientDisabled": {
+                "summary": "Aplicação desativada",
+                "value": {
+                  "code": 401,
+                  "message": "Client disabled",
+                  "codeDescription": "CLIENT_DISABLED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
                 }
               },
-              "required": ["code", "message", "parameter"]
+              "clientRevoked": {
+                "summary": "Aplicação removida",
+                "value": {
+                  "code": 401,
+                  "message": "Client revoked",
+                  "codeDescription": "CLIENT_REVOKED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "apiKeyMissingOrInvalid": {
+                "summary": "Chave ausente, inválida ou vencida",
+                "value": {
+                  "code": 403,
+                  "message": "Missing or invalid authorization token",
+                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                }
+              },
+              "teamSuspended": {
+                "summary": "Conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Team is suspended",
+                  "codeDescription": "TEAM_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ForbiddenWidget": {
+        "description": "Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. Chamada com o `accessToken` do Connect Widget numa conta indisponível: `SERVICE_UNAVAILABLE` com a mensagem neutra `Serviço indisponível.`; mostre ao usuário final que o serviço está indisponível.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "apiKeyMissingOrInvalid": {
+                "summary": "Chave ausente, inválida ou vencida",
+                "value": {
+                  "code": 403,
+                  "message": "Missing or invalid authorization token",
+                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                }
+              },
+              "teamSuspended": {
+                "summary": "Conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Team is suspended",
+                  "codeDescription": "TEAM_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "serviceUnavailable": {
+                "summary": "Connect Widget numa conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Serviço indisponível.",
+                  "codeDescription": "SERVICE_UNAVAILABLE",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
             }
           }
         },
-        "required": ["code", "message", "errors"],
-        "example": {
-          "code": 400,
-          "message": "Invalid parameters",
-          "errors": [
-            {
-              "code": "INVALID_PARAMETER",
-              "message": "cpf must match pattern ^\\d{11}$",
-              "parameter": "cpf"
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (API de produção suspensa)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. A API de produção e as novas conexões estão suspensas. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
             }
-          ]
+          }
+        }
+      },
+      "PaymentRequiredNewConnection": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. Esta rota abre uma conexão nova (ou reconecta um item sem consentimento vivo), então responde qualquer um dos quatro códigos. `PLAN_CONSENT_LIMIT_REACHED`: o plano Personal chegou a 10 consentimentos ativos; `data` traz `plan`, `limit` e `active`. Nada foi criado nem cobrado; não reabra o Connect em laço: troque para o Business ou desconecte um item. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente (primeiro só as novas conexões param; 15 dias depois, a API de produção inteira). `BILLING_ACCESS_SUSPENDED`: fatura em aberto; pague em `invoiceUrl` e não repita antes de `Retry-After` (3600 s). `CREDITS_EXHAUSTED`: os créditos pré-pagos acabaram; recarregue no painel, e as leituras seguem funcionando. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "planConsentLimitReached": {
+                "summary": "Plano Personal no limite de consentimentos",
+                "value": {
+                  "code": 402,
+                  "message": "O plano Personal inclui até 10 consentimentos ativos. A nova conexão não foi criada e nada foi cobrado. Para conectar mais, troque para o plano Business ou desconecte um dos atuais.",
+                  "codeDescription": "PLAN_CONSENT_LIMIT_REACHED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "data": {
+                    "plan": "personal",
+                    "limit": 10,
+                    "active": 10
+                  }
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (novas conexões bloqueadas)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. As novas conexões estão bloqueadas, e a API de produção fica suspensa 15 dias depois do início do plano. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "creditsExhausted": {
+                "summary": "Créditos pré-pagos zerados",
+                "value": {
+                  "code": 402,
+                  "message": "Os créditos pré-pagos da conta acabaram. Novas conexões estão bloqueadas até uma recarga em https://malvo.io/dashboard/billing/credits.",
+                  "codeDescription": "CREDITS_EXHAUSTED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "`TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 360
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "example": {
+              "code": 429,
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+            }
+          }
+        }
+      },
+      "TooManyRequestsItemsPatch": {
+        "description": "`TOO_MANY_REQUESTS`: esta rota está na família `PATCH /items/...`, com limite de 20 por minuto por IP. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "example": {
+              "code": 429,
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+            }
+          }
         }
       }
     }

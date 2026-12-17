@@ -47,309 +47,327 @@
               "application/json": {
                 "schema": {
                   "type": "array",
-                  "items": { "$ref": "#/components/schemas/ItemInsights" }
+                  "items": {
+                    "$ref": "#/components/schemas/ItemInsights"
+                  }
                 },
-                "example": [{
-                  "itemId": "a0922d6f-2007-4169-a181-b961500608db",
-                  "bankAccount": {
-                    "M1": {
-                      "count": 42,
-                      "amount": 12345.67,
-                      "avg": 293.94,
-                      "min": 1,
-                      "max": 1200,
-                      "creditDebitRatio": 0.8,
-                      "categories": {
-                        "Transfers": 5230.5,
-                        "Third-party transfers": 1200,
-                        "Credit-card fees": 89.9,
-                        "Uncategorized": 410.2
+                "example": [
+                  {
+                    "itemId": "a0922d6f-2007-4169-a181-b961500608db",
+                    "bankAccount": {
+                      "M1": {
+                        "count": 42,
+                        "amount": 12345.67,
+                        "avg": 293.94,
+                        "min": 1,
+                        "max": 1200,
+                        "creditDebitRatio": 0.8,
+                        "categories": {
+                          "Transfers": 5230.5,
+                          "Third-party transfers": 1200,
+                          "Credit-card fees": 89.9,
+                          "Uncategorized": 410.2
+                        },
+                        "byDate": {
+                          "1-5": 6,
+                          "6-10": 8,
+                          "11-15": 7,
+                          "16-20": 5,
+                          "21-25": 9,
+                          "26-31": 7
+                        },
+                        "byAmount": {
+                          "0-50": 12,
+                          "50-100": 9,
+                          "100-500": 14,
+                          "500-1000": 4,
+                          "1000-50000": 3,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CHECKING_ACCOUNT": 11800.47,
+                          "SAVINGS_ACCOUNT": 545.2
+                        },
+                        "byType": {
+                          "CREDIT": 6890.3,
+                          "DEBIT": 5455.37
+                        }
                       },
-                      "byDate": {
-                        "1-5": 6,
-                        "6-10": 8,
-                        "11-15": 7,
-                        "16-20": 5,
-                        "21-25": 9,
-                        "26-31": 7
+                      "M3": {
+                        "count": 128,
+                        "amount": 37210.11,
+                        "avg": 290.7,
+                        "min": 1,
+                        "max": 4200,
+                        "creditDebitRatio": 0.92,
+                        "categories": {
+                          "Transfers": 15800.1,
+                          "Uncategorized": 980.4
+                        },
+                        "byDate": {
+                          "1-5": 20,
+                          "6-10": 22,
+                          "11-15": 21,
+                          "16-20": 18,
+                          "21-25": 25,
+                          "26-31": 22
+                        },
+                        "byAmount": {
+                          "0-50": 38,
+                          "50-100": 27,
+                          "100-500": 41,
+                          "500-1000": 12,
+                          "1000-50000": 10,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CHECKING_ACCOUNT": 35100.0,
+                          "SAVINGS_ACCOUNT": 2110.11
+                        },
+                        "byType": {
+                          "CREDIT": 19200.5,
+                          "DEBIT": 18009.61
+                        }
                       },
-                      "byAmount": {
-                        "0-50": 12,
-                        "50-100": 9,
-                        "100-500": 14,
-                        "500-1000": 4,
-                        "1000-50000": 3,
-                        "50000-MAX": 0
+                      "M12": {
+                        "count": 503,
+                        "amount": 148922.4,
+                        "avg": 296.07,
+                        "min": 1,
+                        "max": 12000,
+                        "creditDebitRatio": 0.97,
+                        "categories": {
+                          "Transfers": 62000.0,
+                          "Uncategorized": 3120.5
+                        },
+                        "byDate": {
+                          "1-5": 80,
+                          "6-10": 86,
+                          "11-15": 83,
+                          "16-20": 79,
+                          "21-25": 90,
+                          "26-31": 85
+                        },
+                        "byAmount": {
+                          "0-50": 150,
+                          "50-100": 110,
+                          "100-500": 160,
+                          "500-1000": 45,
+                          "1000-50000": 38,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CHECKING_ACCOUNT": 140000.0,
+                          "SAVINGS_ACCOUNT": 8922.4
+                        },
+                        "byType": {
+                          "CREDIT": 75500.0,
+                          "DEBIT": 73422.4
+                        }
                       },
-                      "bySubtype": {
-                        "CHECKING_ACCOUNT": 11800.47,
-                        "SAVINGS_ACCOUNT": 545.2
-                      },
-                      "byType": {
-                        "CREDIT": 6890.3,
-                        "DEBIT": 5455.37
+                      "allTime": {
+                        "count": 1290,
+                        "amount": 402311.88,
+                        "avg": 311.87,
+                        "min": 1,
+                        "max": 25000,
+                        "creditDebitRatio": 1.01,
+                        "categories": {
+                          "Transfers": 180000.0,
+                          "Uncategorized": 9800.2
+                        },
+                        "byDate": {
+                          "1-5": 205,
+                          "6-10": 218,
+                          "11-15": 212,
+                          "16-20": 201,
+                          "21-25": 230,
+                          "26-31": 224
+                        },
+                        "byAmount": {
+                          "0-50": 380,
+                          "50-100": 280,
+                          "100-500": 410,
+                          "500-1000": 120,
+                          "1000-50000": 100,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CHECKING_ACCOUNT": 380000.0,
+                          "SAVINGS_ACCOUNT": 22311.88
+                        },
+                        "byType": {
+                          "CREDIT": 203000.0,
+                          "DEBIT": 199311.88
+                        }
                       }
                     },
-                    "M3": {
-                      "count": 128,
-                      "amount": 37210.11,
-                      "avg": 290.7,
-                      "min": 1,
-                      "max": 4200,
-                      "creditDebitRatio": 0.92,
-                      "categories": {
-                        "Transfers": 15800.1,
-                        "Uncategorized": 980.4
+                    "creditCard": {
+                      "M1": {
+                        "count": 18,
+                        "amount": 4210.55,
+                        "avg": 233.92,
+                        "min": 9.9,
+                        "max": 980,
+                        "creditDebitRatio": 0.0,
+                        "categories": {
+                          "Eating out": 1200.3,
+                          "Video streaming": 58,
+                          "Uncategorized": 210.0
+                        },
+                        "byDate": {
+                          "1-5": 3,
+                          "6-10": 4,
+                          "11-15": 2,
+                          "16-20": 3,
+                          "21-25": 4,
+                          "26-31": 2
+                        },
+                        "byAmount": {
+                          "0-50": 8,
+                          "50-100": 4,
+                          "100-500": 5,
+                          "500-1000": 1,
+                          "1000-50000": 0,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CREDIT_CARD": 4210.55
+                        },
+                        "byType": {
+                          "DEBIT": 4210.55,
+                          "CREDIT": 0
+                        }
                       },
-                      "byDate": {
-                        "1-5": 20,
-                        "6-10": 22,
-                        "11-15": 21,
-                        "16-20": 18,
-                        "21-25": 25,
-                        "26-31": 22
+                      "M3": {
+                        "count": 51,
+                        "amount": 12880.0,
+                        "avg": 252.55,
+                        "min": 9.9,
+                        "max": 1500,
+                        "creditDebitRatio": 0.0,
+                        "categories": {
+                          "Eating out": 3400.0,
+                          "Uncategorized": 620.0
+                        },
+                        "byDate": {
+                          "1-5": 9,
+                          "6-10": 10,
+                          "11-15": 8,
+                          "16-20": 7,
+                          "21-25": 9,
+                          "26-31": 8
+                        },
+                        "byAmount": {
+                          "0-50": 22,
+                          "50-100": 12,
+                          "100-500": 14,
+                          "500-1000": 2,
+                          "1000-50000": 1,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CREDIT_CARD": 12880.0
+                        },
+                        "byType": {
+                          "DEBIT": 12880.0,
+                          "CREDIT": 0
+                        }
                       },
-                      "byAmount": {
-                        "0-50": 38,
-                        "50-100": 27,
-                        "100-500": 41,
-                        "500-1000": 12,
-                        "1000-50000": 10,
-                        "50000-MAX": 0
+                      "M12": {
+                        "count": 205,
+                        "amount": 51200.0,
+                        "avg": 249.76,
+                        "min": 5.5,
+                        "max": 3200,
+                        "creditDebitRatio": 0.0,
+                        "categories": {
+                          "Eating out": 13800.0,
+                          "Uncategorized": 2400.0
+                        },
+                        "byDate": {
+                          "1-5": 34,
+                          "6-10": 36,
+                          "11-15": 33,
+                          "16-20": 32,
+                          "21-25": 36,
+                          "26-31": 34
+                        },
+                        "byAmount": {
+                          "0-50": 90,
+                          "50-100": 48,
+                          "100-500": 55,
+                          "500-1000": 8,
+                          "1000-50000": 4,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CREDIT_CARD": 51200.0
+                        },
+                        "byType": {
+                          "DEBIT": 51200.0,
+                          "CREDIT": 0
+                        }
                       },
-                      "bySubtype": {
-                        "CHECKING_ACCOUNT": 35100.0,
-                        "SAVINGS_ACCOUNT": 2110.11
-                      },
-                      "byType": {
-                        "CREDIT": 19200.5,
-                        "DEBIT": 18009.61
-                      }
-                    },
-                    "M12": {
-                      "count": 503,
-                      "amount": 148922.4,
-                      "avg": 296.07,
-                      "min": 1,
-                      "max": 12000,
-                      "creditDebitRatio": 0.97,
-                      "categories": {
-                        "Transfers": 62000.0,
-                        "Uncategorized": 3120.5
-                      },
-                      "byDate": {
-                        "1-5": 80,
-                        "6-10": 86,
-                        "11-15": 83,
-                        "16-20": 79,
-                        "21-25": 90,
-                        "26-31": 85
-                      },
-                      "byAmount": {
-                        "0-50": 150,
-                        "50-100": 110,
-                        "100-500": 160,
-                        "500-1000": 45,
-                        "1000-50000": 38,
-                        "50000-MAX": 0
-                      },
-                      "bySubtype": {
-                        "CHECKING_ACCOUNT": 140000.0,
-                        "SAVINGS_ACCOUNT": 8922.4
-                      },
-                      "byType": {
-                        "CREDIT": 75500.0,
-                        "DEBIT": 73422.4
-                      }
-                    },
-                    "allTime": {
-                      "count": 1290,
-                      "amount": 402311.88,
-                      "avg": 311.87,
-                      "min": 1,
-                      "max": 25000,
-                      "creditDebitRatio": 1.01,
-                      "categories": {
-                        "Transfers": 180000.0,
-                        "Uncategorized": 9800.2
-                      },
-                      "byDate": {
-                        "1-5": 205,
-                        "6-10": 218,
-                        "11-15": 212,
-                        "16-20": 201,
-                        "21-25": 230,
-                        "26-31": 224
-                      },
-                      "byAmount": {
-                        "0-50": 380,
-                        "50-100": 280,
-                        "100-500": 410,
-                        "500-1000": 120,
-                        "1000-50000": 100,
-                        "50000-MAX": 0
-                      },
-                      "bySubtype": {
-                        "CHECKING_ACCOUNT": 380000.0,
-                        "SAVINGS_ACCOUNT": 22311.88
-                      },
-                      "byType": {
-                        "CREDIT": 203000.0,
-                        "DEBIT": 199311.88
-                      }
-                    }
-                  },
-                  "creditCard": {
-                    "M1": {
-                      "count": 18,
-                      "amount": 4210.55,
-                      "avg": 233.92,
-                      "min": 9.9,
-                      "max": 980,
-                      "creditDebitRatio": 0.0,
-                      "categories": {
-                        "Eating out": 1200.3,
-                        "Video streaming": 58,
-                        "Uncategorized": 210.0
-                      },
-                      "byDate": {
-                        "1-5": 3,
-                        "6-10": 4,
-                        "11-15": 2,
-                        "16-20": 3,
-                        "21-25": 4,
-                        "26-31": 2
-                      },
-                      "byAmount": {
-                        "0-50": 8,
-                        "50-100": 4,
-                        "100-500": 5,
-                        "500-1000": 1,
-                        "1000-50000": 0,
-                        "50000-MAX": 0
-                      },
-                      "bySubtype": {
-                        "CREDIT_CARD": 4210.55
-                      },
-                      "byType": {
-                        "DEBIT": 4210.55,
-                        "CREDIT": 0
-                      }
-                    },
-                    "M3": {
-                      "count": 51,
-                      "amount": 12880.0,
-                      "avg": 252.55,
-                      "min": 9.9,
-                      "max": 1500,
-                      "creditDebitRatio": 0.0,
-                      "categories": {
-                        "Eating out": 3400.0,
-                        "Uncategorized": 620.0
-                      },
-                      "byDate": {
-                        "1-5": 9,
-                        "6-10": 10,
-                        "11-15": 8,
-                        "16-20": 7,
-                        "21-25": 9,
-                        "26-31": 8
-                      },
-                      "byAmount": {
-                        "0-50": 22,
-                        "50-100": 12,
-                        "100-500": 14,
-                        "500-1000": 2,
-                        "1000-50000": 1,
-                        "50000-MAX": 0
-                      },
-                      "bySubtype": {
-                        "CREDIT_CARD": 12880.0
-                      },
-                      "byType": {
-                        "DEBIT": 12880.0,
-                        "CREDIT": 0
-                      }
-                    },
-                    "M12": {
-                      "count": 205,
-                      "amount": 51200.0,
-                      "avg": 249.76,
-                      "min": 5.5,
-                      "max": 3200,
-                      "creditDebitRatio": 0.0,
-                      "categories": {
-                        "Eating out": 13800.0,
-                        "Uncategorized": 2400.0
-                      },
-                      "byDate": {
-                        "1-5": 34,
-                        "6-10": 36,
-                        "11-15": 33,
-                        "16-20": 32,
-                        "21-25": 36,
-                        "26-31": 34
-                      },
-                      "byAmount": {
-                        "0-50": 90,
-                        "50-100": 48,
-                        "100-500": 55,
-                        "500-1000": 8,
-                        "1000-50000": 4,
-                        "50000-MAX": 0
-                      },
-                      "bySubtype": {
-                        "CREDIT_CARD": 51200.0
-                      },
-                      "byType": {
-                        "DEBIT": 51200.0,
-                        "CREDIT": 0
-                      }
-                    },
-                    "allTime": {
-                      "count": 540,
-                      "amount": 138900.0,
-                      "avg": 257.22,
-                      "min": 5.5,
-                      "max": 6800,
-                      "creditDebitRatio": 0.0,
-                      "categories": {
-                        "Eating out": 37000.0,
-                        "Uncategorized": 6100.0
-                      },
-                      "byDate": {
-                        "1-5": 88,
-                        "6-10": 92,
-                        "11-15": 86,
-                        "16-20": 84,
-                        "21-25": 95,
-                        "26-31": 95
-                      },
-                      "byAmount": {
-                        "0-50": 230,
-                        "50-100": 130,
-                        "100-500": 150,
-                        "500-1000": 20,
-                        "1000-50000": 10,
-                        "50000-MAX": 0
-                      },
-                      "bySubtype": {
-                        "CREDIT_CARD": 138900.0
-                      },
-                      "byType": {
-                        "DEBIT": 138900.0,
-                        "CREDIT": 0
+                      "allTime": {
+                        "count": 540,
+                        "amount": 138900.0,
+                        "avg": 257.22,
+                        "min": 5.5,
+                        "max": 6800,
+                        "creditDebitRatio": 0.0,
+                        "categories": {
+                          "Eating out": 37000.0,
+                          "Uncategorized": 6100.0
+                        },
+                        "byDate": {
+                          "1-5": 88,
+                          "6-10": 92,
+                          "11-15": 86,
+                          "16-20": 84,
+                          "21-25": 95,
+                          "26-31": 95
+                        },
+                        "byAmount": {
+                          "0-50": 230,
+                          "50-100": 130,
+                          "100-500": 150,
+                          "500-1000": 20,
+                          "1000-50000": 10,
+                          "50000-MAX": 0
+                        },
+                        "bySubtype": {
+                          "CREDIT_CARD": 138900.0
+                        },
+                        "byType": {
+                          "DEBIT": 138900.0,
+                          "CREDIT": 0
+                        }
                       }
                     }
                   }
-                }]
+                ]
               }
             }
           },
-          "400": { "$ref": "#/components/responses/GlobalError" },
-          "401": { "$ref": "#/components/responses/GlobalError" },
-          "429": { "$ref": "#/components/responses/GlobalError" },
-          "500": { "$ref": "#/components/responses/GlobalError" }
+          "400": {
+            "$ref": "#/components/responses/GlobalError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/GlobalError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
         }
       }
     },
@@ -402,11 +420,15 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["results"],
+                  "required": [
+                    "results"
+                  ],
                   "properties": {
                     "results": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/EnrichResult" }
+                      "items": {
+                        "$ref": "#/components/schemas/EnrichResult"
+                      }
                     }
                   }
                 },
@@ -414,7 +436,7 @@
                   "results": [
                     {
                       "id": "tx-001",
-                      "amount": -89.90,
+                      "amount": -89.9,
                       "date": "2026-04-12",
                       "description": "Mercado Pão",
                       "type": "DEBIT",
@@ -430,10 +452,24 @@
               }
             }
           },
-          "400": { "$ref": "#/components/responses/GlobalError" },
-          "401": { "$ref": "#/components/responses/GlobalError" },
-          "429": { "$ref": "#/components/responses/GlobalError" },
-          "500": { "$ref": "#/components/responses/GlobalError" }
+          "400": {
+            "$ref": "#/components/responses/GlobalError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/GlobalError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
         }
       }
     },
@@ -471,7 +507,9 @@
               "application/json": {
                 "schema": {
                   "type": "array",
-                  "items": { "$ref": "#/components/schemas/RecurringPayment" }
+                  "items": {
+                    "$ref": "#/components/schemas/RecurringPayment"
+                  }
                 },
                 "example": [
                   {
@@ -498,10 +536,34 @@
               }
             }
           },
-          "400": { "$ref": "#/components/responses/GlobalError" },
-          "401": { "$ref": "#/components/responses/GlobalError" },
-          "429": { "$ref": "#/components/responses/GlobalError" },
-          "500": { "$ref": "#/components/responses/GlobalError" }
+          "400": {
+            "$ref": "#/components/responses/GlobalError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/GlobalError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemConsentTerminatedError"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          }
         }
       }
     }
@@ -517,7 +579,7 @@
     },
     "responses": {
       "GlobalError": {
-        "description": "Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno).",
+        "description": "Resposta de erro padrão. Aplica-se a 400 (requisição inválida) e 500 (erro interno).",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
@@ -525,6 +587,148 @@
               "code": 500,
               "codeDescription": "INTERNAL_SERVER_ERROR",
               "message": "Internal Server Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "clientDisabled": {
+                "summary": "Aplicação desativada",
+                "value": {
+                  "code": 401,
+                  "message": "Client disabled",
+                  "codeDescription": "CLIENT_DISABLED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "clientRevoked": {
+                "summary": "Aplicação removida",
+                "value": {
+                  "code": 401,
+                  "message": "Client revoked",
+                  "codeDescription": "CLIENT_REVOKED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "apiKeyMissingOrInvalid": {
+                "summary": "Chave ausente, inválida ou vencida",
+                "value": {
+                  "code": 403,
+                  "message": "Missing or invalid authorization token",
+                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                }
+              },
+              "teamSuspended": {
+                "summary": "Conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Team is suspended",
+                  "codeDescription": "TEAM_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (API de produção suspensa)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. A API de produção e as novas conexões estão suspensas. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "`TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 360
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "example": {
+              "code": 429,
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
             }
           }
         }
@@ -825,12 +1029,141 @@
             "type": "object",
             "description": "Dados adicionais relacionados ao erro, quando houver.",
             "additionalProperties": true
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador extra do erro, presente só em `API_KEY_MISSING_OR_INVALID`."
           }
         },
         "example": {
           "code": 400,
           "codeDescription": "VALIDATION_ERROR",
           "message": "itemIds should not be null or undefined"
+        }
+      },
+      "ItemConsentTerminatedError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "codeDescription",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "const": 409
+          },
+          "message": {
+            "type": "string"
+          },
+          "codeDescription": {
+            "const": "ITEM_CONSENT_TERMINATED"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "itemId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "accountId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "enum": [
+                  "CONSENT_REVOKED",
+                  "CONSENT_NOT_GRANTED",
+                  "CONSENT_EXPIRED",
+                  "RECONSENT_REQUIRED"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequiredError": {
+        "type": "object",
+        "description": "Erro `402` da cobrança e dos planos de Open Finance. Os campos `invoiceUrl`, `billingUrl` e `retryAfterSeconds` vêm só em `BILLING_ACCESS_SUSPENDED`; `data` vem só em `PLAN_CONSENT_LIMIT_REACHED`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 402
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto em português para o dono da conta. Pode mudar; não compare."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "BILLING_ACCESS_SUSPENDED",
+              "PLAN_ACCEPTANCE_REQUIRED",
+              "PLAN_CONSENT_LIMIT_REACHED",
+              "CREDITS_EXHAUSTED"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "data": {
+            "type": "object",
+            "description": "Só em `PLAN_CONSENT_LIMIT_REACHED`.",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ],
+                "description": "Plano da conta. `business` aparece quando a volta ao Personal já foi pedida e o limite já vale."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Consentimentos ativos permitidos.",
+                "example": 10
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos ativos agora.",
+                "example": 10
+              }
+            }
+          },
+          "invoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Fatura vencida mais antiga, para pagar. `null` quando não há link."
+          },
+          "billingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Página de cobrança do painel."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "Igual ao cabeçalho `Retry-After`.",
+            "example": 3600
+          }
         }
       }
     }

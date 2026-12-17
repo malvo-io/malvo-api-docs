@@ -31,7 +31,8 @@ Registra um novo webhook na sua aplicação. A `url` deve usar `https://` e não
 |---|---|---|---|
 | `url` | `string (uri)` | sim | URL de destino. Deve ser `https://` e não pode ser `localhost`/host privado. |
 | `event` | `WebhookEvent` | sim | Tipo de evento a assinar. Aceita qualquer valor do enum. |
-| `headers` | `object` | não | **Write-only / API-only.** Mapa nome→valor de headers enviados verbatim em cada entrega. Nunca é retornado em respostas nem visível/editável no Dashboard. Use para autenticação das entregas (ex.: `Authorization: Bearer ...`). |
+| `headers` | `object` | não | Mapa write-only na API pública. Substituído integralmente no PATCH; envie {} para limpar. Editável no Dashboard por owners/admins. Não confundir com o signing secret HMAC. |
+| `enabled` | `boolean` | não | Ativa ou desativa entregas; padrão true na criação. |
 
 ### Exemplo de requisição
 
@@ -60,7 +61,7 @@ Webhook criado. O corpo é o objeto Webhook (sem `headers`).
   "url": "https://api.your-app.com/webhooks/malvo",
   "createdAt": "2026-06-10T12:00:00.000Z",
   "updatedAt": "2026-06-10T12:00:00.000Z",
-  "disabled": null
+  "disabledAt": null
 }
 ```
 
@@ -68,10 +69,12 @@ Webhook criado. O corpo é o objeto Webhook (sem `headers`).
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `400` | URL inválida (`http://`/`localhost`/host privado), valor de `event` desconhecido, corpo malformado, ou limite atingido (`Webhook limit reached` — já existem 5 webhooks para esse tipo de evento). | `VALIDATION_ERROR` |
-| `401` | `X-API-KEY` ausente ou expirado (TTL de 2h). Regenere a apiKey via `POST /auth`. | `UNAUTHORIZED` |
-| `429` | Limite de taxa excedido. Aplique backoff exponencial com jitter e respeite o header `Retry-After`. | `RATE_LIMIT_EXCEEDED` |
-| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_ERROR` |
+| `400` | URL inválida (`http://`, `localhost` ou host privado), valor de `event` desconhecido ou não permitido para a aplicação, ou corpo malformado (`VALIDATION_ERROR`). Limite atingido (`WEBHOOK_LIMIT_REACHED`): já existem 5 webhooks para esse tipo de evento. | `VALIDATION_ERROR`, `WEBHOOK_LIMIT_REACHED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /webhooks — Listar webhooks
 
@@ -102,7 +105,7 @@ Envelope paginado com os webhooks da aplicação.
       "url": "https://api.your-app.com/webhooks/malvo",
       "createdAt": "2026-06-10T12:00:00.000Z",
       "updatedAt": "2026-06-10T12:00:00.000Z",
-      "disabled": null
+      "disabledAt": null
     },
     {
       "id": "7d2a02c1-9c1b-43c5-b144-1bb39b0e8f3c",
@@ -110,7 +113,7 @@ Envelope paginado com os webhooks da aplicação.
       "url": "https://api.your-app.com/webhooks/malvo-errors",
       "createdAt": "2026-06-01T09:30:00.000Z",
       "updatedAt": "2026-06-01T09:30:00.000Z",
-      "disabled": null
+      "disabledAt": null
     }
   ]
 }
@@ -120,9 +123,11 @@ Envelope paginado com os webhooks da aplicação.
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `401` | `X-API-KEY` ausente ou expirado (TTL de 2h). Regenere a apiKey via `POST /auth`. | `UNAUTHORIZED` |
-| `429` | Limite de taxa excedido. Aplique backoff exponencial com jitter e respeite o header `Retry-After`. | `RATE_LIMIT_EXCEEDED` |
-| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_ERROR` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /webhooks/{id} — Recuperar webhook
 
@@ -154,7 +159,7 @@ Objeto Webhook (sem `headers`).
   "url": "https://api.your-app.com/webhooks/malvo",
   "createdAt": "2026-06-10T12:00:00.000Z",
   "updatedAt": "2026-06-10T12:00:00.000Z",
-  "disabled": null
+  "disabledAt": null
 }
 ```
 
@@ -162,16 +167,16 @@ Objeto Webhook (sem `headers`).
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `401` | `X-API-KEY` ausente ou expirado (TTL de 2h). Regenere a apiKey via `POST /auth`. | `UNAUTHORIZED` |
-| `404` | Webhook não encontrado, ou pertence a outra aplicação. | `NOT_FOUND` |
-| `429` | Limite de taxa excedido. Aplique backoff exponencial com jitter e respeite o header `Retry-After`. | `RATE_LIMIT_EXCEEDED` |
-| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_ERROR` |
+| `404` | Webhook não encontrado, ou pertence a outra aplicação. |  |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## PATCH /webhooks/{id} — Atualizar webhook
 
-Atualiza parcialmente um webhook. Apenas os campos enviados são alterados. Campos atualizáveis: `url`, `event`, `headers`, `disabled`.
-
-**Rotação de segredos:** como `headers` não pode ser editado no Dashboard por design, este endpoint é o mecanismo para rotacionar os segredos de autenticação das entregas. Para reativar um webhook desabilitado, envie `"disabled": null`.
+Atualiza url, event, headers e enabled. Para desativar envie enabled=false; para reativar enabled=true. Headers são write-only na API pública e editáveis no Dashboard por owners/admins. A resposta informa disabledAt.
 
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
@@ -187,8 +192,8 @@ Atualiza parcialmente um webhook. Apenas os campos enviados são alterados. Camp
 |---|---|---|---|
 | `url` | `string (uri)` | não | Nova URL de destino (HTTPS, não-localhost). |
 | `event` | `WebhookEvent` | não | Novo tipo de evento assinado. |
-| `headers` | `object` | não | **Write-only / API-only.** Substitui os headers customizados de entrega. Mecanismo para rotacionar segredos de autenticação. Nunca é retornado. |
-| `disabled` | `string \| null (date-time)` | não | Defina um timestamp ISO 8601 para desabilitar o webhook, ou `null` para reativá-lo. |
+| `headers` | `object` | não | Mapa write-only na API pública. Substituído integralmente no PATCH; envie {} para limpar. Editável no Dashboard por owners/admins. Não confundir com o signing secret HMAC. |
+| `enabled` | `boolean` | não | Ativa ou desativa entregas; padrão true na criação. |
 
 ### Exemplo de requisição
 
@@ -214,7 +219,7 @@ Objeto Webhook atualizado (sem `headers`).
   "url": "https://api.your-app.com/webhooks/malvo",
   "createdAt": "2026-06-10T12:00:00.000Z",
   "updatedAt": "2026-06-12T08:15:00.000Z",
-  "disabled": null
+  "disabledAt": null
 }
 ```
 
@@ -223,14 +228,16 @@ Objeto Webhook atualizado (sem `headers`).
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `400` | URL inválida (`http://`/`localhost`/host privado), valor de `event` desconhecido, ou corpo malformado. | `VALIDATION_ERROR` |
-| `401` | `X-API-KEY` ausente ou expirado (TTL de 2h). Regenere a apiKey via `POST /auth`. | `UNAUTHORIZED` |
-| `404` | Webhook não encontrado, ou pertence a outra aplicação. | `NOT_FOUND` |
-| `429` | Limite de taxa excedido. Aplique backoff exponencial com jitter e respeite o header `Retry-After`. | `RATE_LIMIT_EXCEEDED` |
-| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_ERROR` |
+| `404` | Webhook não encontrado, ou pertence a outra aplicação. |  |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## DELETE /webhooks/{id} — Remover webhook
 
-Remove permanentemente um webhook. Retorna `200` com corpo vazio (`{}`). Retorna `404` se o webhook não for encontrado.
+Remove permanentemente um webhook. Retorna `204` sem corpo. Retorna `404` se o webhook não for encontrado.
 
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
@@ -247,19 +254,19 @@ curl -X DELETE "https://api.malvo.io/webhooks/39e1d11f-3c12-44a8-a788-75c5747e1a
   -H "X-API-KEY: $MALVO_API_KEY"
 ```
 
-### Resposta 200
+### Resposta 204
 
-Webhook removido. Corpo vazio.
+Webhook excluído; sem corpo.
 
-```json
-{}
-```
+Sem corpo de resposta.
 
 ### Erros
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `401` | `X-API-KEY` ausente ou expirado (TTL de 2h). Regenere a apiKey via `POST /auth`. | `UNAUTHORIZED` |
-| `404` | Webhook não encontrado, ou pertence a outra aplicação. | `NOT_FOUND` |
-| `429` | Limite de taxa excedido. Aplique backoff exponencial com jitter e respeite o header `Retry-After`. | `RATE_LIMIT_EXCEEDED` |
-| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_ERROR` |
+| `404` | Webhook não encontrado, ou pertence a outra aplicação. |  |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Erro transitório do lado da plataforma. Tente novamente com backoff; se persistir, consulte a status page. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
