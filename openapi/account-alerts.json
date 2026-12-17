@@ -1,0 +1,1031 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Malvo — Alertas de conta",
+    "version": "1.0.0",
+    "description": "Regras simples de alerta por webhook avaliadas durante a sincronização: saldo disponível abaixo de um limite e crédito ou débito efetivado acima de um limite. Independe da Inteligência Financeira. Recurso disponível por solicitação; quando não habilitado, as rotas respondem 404. A aplicação e o time vêm da chave de API (ou da sessão do dashboard) e nunca do corpo. Veja o guia em /guides/account-alerts."
+  },
+  "servers": [
+    {
+      "url": "https://api.malvo.io",
+      "description": "API pública (chave de API)"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/account-alert-rules": {
+      "get": {
+        "operationId": "listAccountAlertRules",
+        "summary": "Lista as regras da aplicação",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountAlertRuleType"
+            }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de regras, mais recentes primeiro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountAlertRulePage"
+                },
+                "example": {
+                  "total": 2,
+                  "totalPages": 1,
+                  "page": 1,
+                  "results": [
+                    {
+                      "id": "5b7c1f0e-3a52-4c1d-9a2e-8b4f6d1e2a90",
+                      "type": "balance_below",
+                      "scope": "account",
+                      "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                      "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                      "thresholdCents": 10000,
+                      "enabled": true,
+                      "createdAt": "2026-10-18T12:00:00Z",
+                      "updatedAt": "2026-10-18T12:00:00Z"
+                    },
+                    {
+                      "id": "9d1f0c2b-6e8a-4f3d-8b7c-2a1e0d9c8b77",
+                      "type": "debit_above",
+                      "scope": "item",
+                      "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                      "accountId": null,
+                      "thresholdCents": 500000,
+                      "enabled": true,
+                      "createdAt": "2026-10-18T12:00:00Z",
+                      "updatedAt": "2026-10-18T12:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo, filtro ou limite inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 400,
+                  "message": "thresholdCents must be an integer number of BRL cents between 0 and 99999999999999",
+                  "codeDescription": "VALIDATION_ERROR",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAccountAlertRule",
+        "summary": "Cria uma regra",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountAlertRuleCreate"
+              },
+              "examples": {
+                "conta": {
+                  "value": {
+                    "type": "balance_below",
+                    "scope": "account",
+                    "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                    "thresholdCents": 10000
+                  }
+                },
+                "item": {
+                  "value": {
+                    "type": "debit_above",
+                    "scope": "item",
+                    "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                    "thresholdCents": 500000,
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Regra criada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountAlertRule"
+                },
+                "example": {
+                  "id": "5b7c1f0e-3a52-4c1d-9a2e-8b4f6d1e2a90",
+                  "type": "balance_below",
+                  "scope": "account",
+                  "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                  "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "thresholdCents": 10000,
+                  "enabled": true,
+                  "createdAt": "2026-10-18T12:00:00Z",
+                  "updatedAt": "2026-10-18T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo, filtro ou limite inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 400,
+                  "message": "thresholdCents must be an integer number of BRL cents between 0 and 99999999999999",
+                  "codeDescription": "VALIDATION_ERROR",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Item ou conta inexistente ou de outra aplicação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 404,
+                  "message": "Item or account not found",
+                  "codeDescription": "ACCOUNT_ALERT_TARGET_NOT_FOUND",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Conta que não é bancária em BRL (`ACCOUNT_ALERT_TARGET_UNSUPPORTED`) ou fonte não elegível (`ACCOUNT_ALERT_SOURCE_UNAUTHORIZED`): consentimento ausente, não autorizado, expirado, de outra aplicação ou sem a permissão de saldo (`balance_below`) ou de transações (`credit_above`, `debit_above`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 422,
+                  "message": "Account alerts only watch BRL bank accounts",
+                  "codeDescription": "ACCOUNT_ALERT_TARGET_UNSUPPORTED",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/account-alert-rules/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAccountAlertRule",
+        "summary": "Lê uma regra",
+        "responses": {
+          "200": {
+            "description": "Regra.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountAlertRule"
+                },
+                "example": {
+                  "id": "5b7c1f0e-3a52-4c1d-9a2e-8b4f6d1e2a90",
+                  "type": "balance_below",
+                  "scope": "account",
+                  "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                  "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "thresholdCents": 10000,
+                  "enabled": true,
+                  "createdAt": "2026-10-18T12:00:00Z",
+                  "updatedAt": "2026-10-18T12:00:00Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Regra inexistente ou de outra aplicação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 404,
+                  "message": "Account alert rule not found",
+                  "codeDescription": "NOT_FOUND",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateAccountAlertRule",
+        "summary": "Altera limite e/ou estado",
+        "description": "Só `thresholdCents` e `enabled` mudam. Para trocar tipo, escopo ou alvo, apague e crie outra regra. Desligar cancela as entregas pendentes. Religar não reenvia nem reavalia o passado: a mesma transação ou a mesma posição de saldo nunca gera um segundo evento para a regra.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountAlertRuleUpdate"
+              },
+              "example": {
+                "thresholdCents": 20000,
+                "enabled": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Regra alterada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountAlertRule"
+                },
+                "example": {
+                  "id": "5b7c1f0e-3a52-4c1d-9a2e-8b4f6d1e2a90",
+                  "type": "balance_below",
+                  "scope": "account",
+                  "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                  "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "thresholdCents": 20000,
+                  "enabled": false,
+                  "createdAt": "2026-10-18T12:00:00Z",
+                  "updatedAt": "2026-10-18T13:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo, filtro ou limite inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 400,
+                  "message": "thresholdCents must be an integer number of BRL cents between 0 and 99999999999999",
+                  "codeDescription": "VALIDATION_ERROR",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Regra inexistente ou de outra aplicação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 404,
+                  "message": "Account alert rule not found",
+                  "codeDescription": "NOT_FOUND",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAccountAlertRule",
+        "summary": "Apaga uma regra",
+        "description": "Cancela as entregas pendentes da regra. No dashboard a exclusão exige a confirmação de segurança (`X-Action-Token`).",
+        "responses": {
+          "204": {
+            "description": "Regra apagada."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Regra inexistente ou de outra aplicação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 404,
+                  "message": "Account alert rule not found",
+                  "codeDescription": "NOT_FOUND",
+                  "requestId": "req_01"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "account_alert.triggered": {
+      "post": {
+        "summary": "Regra disparada",
+        "description": "Enviado só aos webhooks da aplicação inscritos neste tipo exato (inscrições `all` não recebem). Assinado com `Malvo-Signature` (t=<unix>,v1=<hex HMAC-SHA256 de \"t.corpo\">). Entrega pelo menos uma vez: retentativas mantêm o mesmo corpo e o mesmo `eventId`; deduplique por `eventId`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountAlertTriggeredEvent"
+              },
+              "examples": {
+                "saldo": {
+                  "value": {
+                    "event": "account_alert.triggered",
+                    "eventId": "3f1c2a9e-8d7b-5c4e-9a1f-0b2c3d4e5f60",
+                    "schemaVersion": 1,
+                    "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                    "occurredAt": "2026-10-18T12:31:02Z",
+                    "data": {
+                      "ruleId": "5b7c1f0e-3a52-4c1d-9a2e-8b4f6d1e2a90",
+                      "ruleType": "balance_below",
+                      "scope": "account",
+                      "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                      "thresholdCents": 10000,
+                      "observedAmount": "99.9900",
+                      "currency": "BRL",
+                      "balancePositionAt": "2026-10-18T12:30:00Z"
+                    }
+                  }
+                },
+                "debito": {
+                  "value": {
+                    "event": "account_alert.triggered",
+                    "eventId": "8a6b5c4d-3e2f-5a1b-8c9d-0e1f2a3b4c5d",
+                    "schemaVersion": 1,
+                    "itemId": "0e6b0d4c-7f1a-4b8e-9d2c-1a3e5f7b9c11",
+                    "occurredAt": "2026-10-18T12:31:02Z",
+                    "data": {
+                      "ruleId": "9d1f0c2b-6e8a-4f3d-8b7c-2a1e0d9c8b77",
+                      "ruleType": "debit_above",
+                      "scope": "item",
+                      "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                      "thresholdCents": 500000,
+                      "observedAmount": "5000.01",
+                      "currency": "BRL",
+                      "balancePositionAt": null,
+                      "transactionId": "c2a7e4f1-5b3d-4e9a-8f6c-1d2e3f4a5b6c",
+                      "transactionDate": "2026-10-18"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Recebido. Qualquer outro status agenda nova tentativa."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-KEY"
+      }
+    },
+    "schemas": {
+      "AccountAlertRuleType": {
+        "type": "string",
+        "enum": [
+          "balance_below",
+          "credit_above",
+          "debit_above"
+        ],
+        "description": "balance_below: saldo disponível estritamente menor que o limite. credit_above / debit_above: crédito ou débito efetivado estritamente maior que o limite."
+      },
+      "AccountAlertScope": {
+        "type": "string",
+        "enum": [
+          "account",
+          "item"
+        ],
+        "description": "account: uma conta bancária BRL. item: cada conta bancária BRL do item, avaliada separadamente (sem somar contas)."
+      },
+      "AccountAlertRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "scope",
+          "itemId",
+          "accountId",
+          "thresholdCents",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AccountAlertRuleType"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AccountAlertScope"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Preenchido só no escopo account."
+          },
+          "thresholdCents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 99999999999999,
+            "description": "Limite em centavos de BRL. Inteiro de 0 a 99999999999999 (teto seguro para JavaScript). Texto, fração ou expoente são recusados."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AccountAlertRuleCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "scope",
+          "thresholdCents"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/AccountAlertRuleType"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AccountAlertScope"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Obrigatório no escopo item; proibido no escopo account."
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Obrigatório no escopo account; proibido no escopo item."
+          },
+          "thresholdCents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 99999999999999,
+            "description": "Limite em centavos de BRL. Inteiro de 0 a 99999999999999 (teto seguro para JavaScript). Texto, fração ou expoente são recusados."
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "AccountAlertRuleUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "thresholdCents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 99999999999999,
+            "description": "Limite em centavos de BRL. Inteiro de 0 a 99999999999999 (teto seguro para JavaScript). Texto, fração ou expoente são recusados."
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountAlertRulePage": {
+        "type": "object",
+        "required": [
+          "total",
+          "totalPages",
+          "page",
+          "results"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountAlertRule"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "codeDescription": {
+            "type": "string"
+          },
+          "data": {},
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador extra do erro, presente só em `API_KEY_MISSING_OR_INVALID`."
+          }
+        }
+      },
+      "AccountAlertTriggeredEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "eventId",
+          "schemaVersion",
+          "itemId",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "const": "account_alert.triggered"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Estável por regra, conta e observação (transação canônica ou posição do saldo). Igual em todas as retentativas."
+          },
+          "schemaVersion": {
+            "const": 1
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Momento da avaliação. Não identifica a leitura."
+          },
+          "data": {
+            "$ref": "#/components/schemas/AccountAlertTriggeredData"
+          }
+        }
+      },
+      "AccountAlertTriggeredData": {
+        "type": "object",
+        "required": [
+          "ruleId",
+          "ruleType",
+          "scope",
+          "accountId",
+          "thresholdCents",
+          "observedAmount",
+          "currency",
+          "balancePositionAt"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ruleType": {
+            "$ref": "#/components/schemas/AccountAlertRuleType"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AccountAlertScope"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "thresholdCents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 99999999999999,
+            "description": "Limite em centavos de BRL. Inteiro de 0 a 99999999999999 (teto seguro para JavaScript). Texto, fração ou expoente são recusados."
+          },
+          "observedAmount": {
+            "type": "string",
+            "pattern": "^\\d{1,15}\\.\\d{2,4}$|^-\\d{1,15}\\.\\d{2,4}$",
+            "description": "Valor observado em BRL, com a escala da fonte (2 a 4 casas), sem arredondar. Saldo pode ser negativo; transação sai em módulo."
+          },
+          "currency": {
+            "const": "BRL"
+          },
+          "balancePositionAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "updateDateTime do saldo na fonte (Open Finance Contas 2.5.1). Nulo em alertas de transação."
+          },
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID da transação canônica na Malvo. Só em alertas de transação."
+          },
+          "transactionDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Data da transação. Só em alertas de transação."
+          }
+        }
+      },
+      "PaymentRequiredError": {
+        "type": "object",
+        "description": "Erro `402` da cobrança e dos planos de Open Finance. Os campos `invoiceUrl`, `billingUrl` e `retryAfterSeconds` vêm só em `BILLING_ACCESS_SUSPENDED`; `data` vem só em `PLAN_CONSENT_LIMIT_REACHED`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 402
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto em português para o dono da conta. Pode mudar; não compare."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "BILLING_ACCESS_SUSPENDED",
+              "PLAN_ACCEPTANCE_REQUIRED",
+              "PLAN_CONSENT_LIMIT_REACHED",
+              "CREDITS_EXHAUSTED"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "data": {
+            "type": "object",
+            "description": "Só em `PLAN_CONSENT_LIMIT_REACHED`.",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ],
+                "description": "Plano da conta. `business` aparece quando a volta ao Personal já foi pedida e o limite já vale."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Consentimentos ativos permitidos.",
+                "example": 10
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos ativos agora.",
+                "example": 10
+              }
+            }
+          },
+          "invoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Fatura vencida mais antiga, para pagar. `null` quando não há link."
+          },
+          "billingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Página de cobrança do painel."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "Igual ao cabeçalho `Retry-After`.",
+            "example": 3600
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "clientDisabled": {
+                "summary": "Aplicação desativada",
+                "value": {
+                  "code": 401,
+                  "message": "Client disabled",
+                  "codeDescription": "CLIENT_DISABLED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "clientRevoked": {
+                "summary": "Aplicação removida",
+                "value": {
+                  "code": 401,
+                  "message": "Client revoked",
+                  "codeDescription": "CLIENT_REVOKED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "apiKeyMissingOrInvalid": {
+                "summary": "Chave ausente, inválida ou vencida",
+                "value": {
+                  "code": 403,
+                  "message": "Missing or invalid authorization token",
+                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                }
+              },
+              "teamSuspended": {
+                "summary": "Conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Team is suspended",
+                  "codeDescription": "TEAM_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (API de produção suspensa)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. A API de produção e as novas conexões estão suspensas. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "`TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 360
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "code": 429,
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+            }
+          }
+        }
+      }
+    }
+  }
+}

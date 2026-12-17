@@ -86,7 +86,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -96,7 +96,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -235,7 +235,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -245,7 +245,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -444,7 +444,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -454,7 +454,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -552,7 +552,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -562,7 +562,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -729,7 +729,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -739,7 +739,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -837,7 +837,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -847,7 +847,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -945,7 +945,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -955,7 +955,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1053,7 +1053,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1063,7 +1063,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1161,7 +1161,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1171,7 +1171,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1280,7 +1280,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1290,7 +1290,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1411,8 +1411,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1561,7 +1571,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). App não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). App não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1649,8 +1659,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1742,6 +1762,16 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Cliente inexistente, de outro escritório, fora do alcance da aplicação, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde. Um cliente arquivado também dá 404: restaure antes de editar.",
             "content": {
@@ -1781,7 +1811,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1906,8 +1936,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2018,8 +2058,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2148,8 +2198,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2279,8 +2339,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2371,8 +2441,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2432,8 +2512,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2517,6 +2607,16 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Cliente inexistente, de outro escritório, fora do alcance da aplicação, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde.",
             "content": {
@@ -2556,7 +2656,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2658,6 +2758,16 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Cliente inexistente, de outro escritório, fora do alcance da aplicação, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde.",
             "content": {
@@ -2697,7 +2807,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2781,7 +2891,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2791,7 +2901,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2895,8 +3005,18 @@
               }
             }
           },
+          "402": {
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3006,7 +3126,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3016,7 +3136,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3124,7 +3244,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3134,7 +3254,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3282,7 +3402,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3292,7 +3412,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3431,7 +3551,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3441,7 +3561,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3546,7 +3666,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3556,7 +3676,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3677,7 +3797,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3687,7 +3807,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). A aplicação não tem acesso a todos os clientes e o corpo muda o fallback do escritório (MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). A aplicação não tem acesso a todos os clientes e o corpo muda o fallback do escritório (MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3792,7 +3912,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3802,7 +3922,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3893,7 +4013,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3903,7 +4023,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4011,7 +4131,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4021,7 +4141,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4179,7 +4299,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4189,7 +4309,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4328,7 +4448,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4338,7 +4458,7 @@
             }
           },
           "403": {
-            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4454,7 +4574,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4464,7 +4584,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4582,7 +4702,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4592,7 +4712,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4780,7 +4900,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4790,7 +4910,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4937,7 +5057,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4947,7 +5067,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5020,7 +5140,7 @@
             }
           },
           "402": {
-            "description": "Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED).",
+            "description": "Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5030,7 +5150,7 @@
             }
           },
           "403": {
-            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED).",
+            "description": "apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada.",
             "content": {
               "application/json": {
                 "schema": {
