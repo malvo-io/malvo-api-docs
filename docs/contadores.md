@@ -217,8 +217,12 @@ A escrita segue a mesma regra das leituras. O que a leitura esconde, a escrita r
 | `401` | `CLIENT_DISABLED`, `CLIENT_REVOKED` | A aplicação foi desativada ou excluída; renovar a `apiKey` não resolve |
 | `401` | `CLIENT_KEY_REVOKED` | A chave que gerou a `apiKey` foi revogada ou venceu; use outra chave ativa |
 | `402` | `ACCOUNTING_BILLING_BLOCKED` | Regularize o plano Contadores (só Produção) |
+| `402` | `ACCOUNTING_BILLING_READ_ONLY` | O plano está em modo só leitura por pagamento atrasado: as leituras (`GET`) seguem, as escritas param. Regularize o pagamento (só Produção) |
+| `402` | `PLAN_ACCEPTANCE_REQUIRED` | O escritório não aceitou o plano mensal até a véspera da data de início; a API de Produção fica suspensa a partir de 15 dias depois da data de início. Um proprietário ou administrador aceita no painel e o acesso volta na hora (só Produção) |
 | `403` | `API_KEY_MISSING_OR_INVALID` | Gere outra `apiKey` em `POST /auth` e repita uma vez |
 | `403` | `APPLICATION_PRODUCT_FORBIDDEN`, `CONTADORES_NOT_ENABLED`, `ACCOUNT_CLOSED` | Use a aplicação certa ou ative o Contadores |
+| `403` | `CONTADORES_APPLICATION_PENDING_APPROVAL` | A aplicação de Produção aguarda a aprovação da Malvo; use o Teste até lá |
+| `403` | `TEAM_SUSPENDED` | A conta do escritório está indisponível. Não repita: fale com o suporte da Malvo |
 | `403` | `PERMISSION_REQUIRED` | Falta o escopo da escrita na aplicação; peça a um proprietário ou administrador |
 | `403` | `MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS` | O `PUT` do de-para muda o `fallback` e a aplicação não tem acesso a toda a carteira; tire `fallback` do corpo |
 | `404` | `CLIENT_NOT_FOUND` | Mesma resposta para cliente inexistente, de outro escritório, fora da aplicação, arquivado, revogado ou em revisão |
@@ -238,6 +242,12 @@ A escrita segue a mesma regra das leituras. O que a leitura esconde, a escrita r
 | `429` | `CLIENT_CREATE_RATE_LIMITED`, `INVITE_RATE_LIMITED`, `CLIENT_UPDATE_RATE_LIMITED`, `PERIOD_REQUEST_RATE_LIMITED`, `EXPORT_RATE_LIMITED`, `CONFIG_RATE_LIMITED`, `SCHEDULE_RATE_LIMITED`, `FISCAL_RATE_LIMITED` | Limite da escrita (veja [Limites](#limites)); espere `Retry-After` |
 | `503` | `FISCAL_UNAVAILABLE` | Repita mais tarde |
 | `503` | `EXPORT_STORAGE_UNAVAILABLE`, `PLAN_UNAVAILABLE` | Repita mais tarde |
+
+## Plano e cobrança
+
+O plano Contadores é **R$ 280 por mês do escritório** mais **R$ 4,00 por consentimento ativo** dos clientes no mês. É separado dos planos Personal e Business do Open Finance, que não valem aqui. As leituras pela API não geram cobrança por uso, e o Teste não cobra. Preços por faixa, contagem e exemplos: https://docs.malvo.io/contadores/overview.
+
+Sem o aceite do plano até a véspera da data de início, a API de Produção responde `402 PLAN_ACCEPTANCE_REQUIRED` a partir de 15 dias depois dessa data, até o aceite.
 
 ## Ambiente Teste
 
