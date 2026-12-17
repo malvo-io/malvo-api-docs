@@ -15,7 +15,7 @@ CONTEXT7_FIELDS = {'$schema', 'projectTitle', 'description', 'branch', 'folders'
 PUBLISHED_FILES = ['README.md', 'context7.json', *sorted(str(path.relative_to(ROOT)) for folder in ('docs', 'openapi') for path in (ROOT / folder).rglob('*') if path.is_file())]
 ALLOWED_HOSTS = {'api.malvo.io', 'docs.malvo.io', 'malvo.io', 'context7.com', 'nubank.com.br', 'your.app', 'api.your-app.com', 'auth.example', 'files.example.com'}
 SECRET_PATTERN = re.compile(r'sk_[A-Za-z0-9]|pk_[A-Za-z0-9]|whsec_[A-Za-z0-9]|Bearer ey|AKIA[0-9A-Z]{12}|-----BEGIN [A-Z ]*KEY-----')
-INFRASTRUCTURE_PATTERN = re.compile(r'://localhost|localhost:\d|staging|amazonaws|\baws\b|\becs\b|pulumi|\bsqs\b|railway|infraestrutura|\bworker\b|mocks? locais|analysis api', re.I)
+INFRASTRUCTURE_PATTERN = re.compile(r'://localhost|localhost:\d|staging|amazonaws|\baws\b|\becs\b|pulumi|\bsqs\b|railway|infraestrutura|infrastructure|\bworker\b|mocks? locais|local mocks?|analysis api', re.I)
 CPF_PATTERN = re.compile(r'(?<![\d/-])(?<!\d\.)(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?![\d/-]|\.\d)')
 CNPJ_PATTERN = re.compile(r'(?<![\d/-])(?<!\d\.)(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}|\d{14})(?![\d/-]|\.\d)')
 
@@ -319,6 +319,10 @@ class Context7ConfigTests(unittest.TestCase):
         self.assertLessEqual({'tests', 'scripts'}, set(self.config['excludeFolders']))
         # A bare name in excludeFolders matches that folder anywhere in the tree.
         self.assertFalse({'en', 'endpoints'} & set(self.config['excludeFolders']))
+        # folders is a regex, so "docs/en" also matches "docs/endpoints"; exclude the Portuguese reference explicitly.
+        self.assertIn('docs/endpoints', self.config['excludeFolders'])
+        for path in ('docs/en/overview.md', 'docs/en/endpoints/auth.md'):
+            self.assertFalse(any(re.search(pattern, path) for pattern in self.config['excludeFolders']), path)
 
     def test_every_portuguese_guide_has_an_english_pair(self):
         portuguese = sorted(path.name for path in (ROOT / 'docs').glob('*.md'))

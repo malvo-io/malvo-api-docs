@@ -10,7 +10,8 @@
   "excludeFolders": [
     "tests",
     "scripts",
-    "openapi"
+    "openapi",
+    "docs/endpoints"
   ],
   "excludeFiles": [],
   "rules": [
