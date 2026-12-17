@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Malvo API",
-  "description": "Documentação da API REST da Malvo, camada de dados de Open Finance Brasil e Open Banking AIS (Europa e Reino Unido): autenticação, Connect Widget, items e consentimentos, contas, cartões e faturas, transações categorizadas, investimentos, empréstimos, identidade, enriquecimento e webhooks. Inclui a referência de cada endpoint com exemplos em curl e respostas JSON.",
+  "description": "API REST da Malvo: dados de Open Finance Brasil e Open Banking AIS (autenticação, Connect Widget, items e consentimentos, contas, faturas, transações, investimentos, empréstimos, identidade, alertas de saldo, verificação de conta e webhooks), planos e erros de cobrança, e a API do Contadores para escritórios contábeis (/contadores/v1, leitura e escrita). Referência de cada endpoint com curl e JSON.",
   "branch": "main",
   "folders": [
     "docs"
@@ -14,16 +14,23 @@
   "excludeFiles": [],
   "rules": [
     "Autentique no servidor: POST /auth com clientId e clientSecret devolve uma apiKey válida por 2 horas; envie-a no header X-API-KEY em todas as outras chamadas.",
-    "Renove a apiKey com um novo POST /auth perto de 1h50 ou no primeiro 401; em POST /connect_token, a apiKey ausente ou expirada retorna 403.",
+    "apiKey ausente ou vencida responde 403 API_KEY_MISSING_OR_INVALID em qualquer rota: gere outra em POST /auth e repita uma vez. Renove também perto de 1h50.",
+    "401 só vem de credenciais erradas no POST /auth (CLIENT_KEYS_UNAUTHORIZED) ou de aplicação desativada ou revogada (CLIENT_DISABLED, CLIENT_REVOKED); um novo POST /auth não resolve.",
     "Use sempre a base URL https://api.malvo.io; não existem subdomínios de API.",
     "Nunca exponha clientSecret nem apiKey no front-end ou em apps móveis; gere um connectToken de 30 minutos com POST /connect_token e entregue só ele ao Connect Widget.",
     "A Malvo faz só agregação e categorização de dados; não há iniciação de pagamentos.",
     "Listas paginadas usam page (base 1) e pageSize e terminam quando page >= totalPages; GET /v2/transactions usa cursor e termina quando next é null.",
     "Use GET /v2/transactions em integrações novas; GET /transactions está depreciado.",
     "Trate erros pelo codeDescription do envelope GlobalErrorResponse, nunca pelo texto de message.",
-    "No 429, aguarde RateLimit-Reset ou Retry-After e repita com backoff exponencial e jitter; PATCH /items/{id} aceita só 20 requisições por minuto por IP.",
+    "O limite padrão é 360 requisições por minuto por IP; PATCH /items/{id} aceita só 20. No 429, aguarde RateLimit-Reset ou Retry-After e repita com backoff exponencial e jitter.",
+    "Trate 402 pelo codeDescription: PLAN_CONSENT_LIMIT_REACHED (plano Personal, até 10 consentimentos ativos; não reabra o Connect em loop), PLAN_ACCEPTANCE_REQUIRED, BILLING_ACCESS_SUSPENDED e CREDITS_EXHAUSTED.",
+    "O Sandbox é grátis e não recebe os 402 de cobrança; planos e cobrança valem só para aplicações de Produção.",
+    "403 TEAM_SUSPENDED quer dizer conta indisponível: pare de repetir e fale com o suporte da Malvo. Com o token do Connect Widget, a API responde 403 SERVICE_UNAVAILABLE.",
+    "DELETE /items/{id} pode responder 503 ITEM_DELETION_TEMPORARILY_UNAVAILABLE com Retry-After: aguarde e repita. O consentimento pode ficar em REVOCATION_PENDING até a revogação terminar.",
     "Os webhooks são a fonte da verdade do estado do Item; o onSuccess do Connect Widget é best-effort.",
     "Verifique o header Malvo-Signature (HMAC-SHA256 de {t}.{corpo cru} com o signing secret) antes de processar um webhook e deduplique por eventId.",
+    "Aplicação do produto Contadores só assina eventos contadores.*; aplicação de Open Finance não recebe os eventos de acesso e de escrita do Contadores.",
+    "No /contadores/v1, use uma aplicação do produto Contadores; cada rota pede o seu escopo (sem ele, 403 PERMISSION_REQUIRED) e as escritas pedem o header Idempotency-Key; repita com a mesma chave para não duplicar.",
     "Não fixe IDs de conectores no código; consulte GET /connectors em tempo de execução.",
     "Ofereça ao usuário uma ação de desconectar que chame DELETE /items/{id} para revogar o consentimento."
   ]

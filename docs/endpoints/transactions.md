@@ -25,7 +25,7 @@ Endpoints de leitura de transações, categorias de transação, regras de categ
 
 **Endpoint atual.** Lista as transações de uma conta usando paginação por cursor. Não há parâmetro `pageSize`: o servidor controla o tamanho da página (500 por página). Continue requisitando com a query string retornada em `next` (ou extraia o `after`) até que `next` seja `null`. O cursor codifica `date|id` da última linha (base64) — trate-o como opaco.
 
-Filtra por `accountId` (obrigatório) — não há filtro por `itemId`. `dateFrom` **não pode** ser combinado com `createdAtFrom`. Cobre até 12 meses de histórico.
+Filtra por `accountId` (obrigatório) — não há filtro por `itemId`. `dateFrom` **não pode** ser combinado com `createdAtFrom`. Cobre até 12 meses de histórico. O next contém somente accountId e after. Reaplique ids/dateFrom/dateTo/createdAtFrom em todas as páginas; não descarte os filtros da consulta inicial.
 
 **Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).
 
@@ -64,13 +64,13 @@ Página de transações com cursor para a próxima página.
       "balance": 4439.4,
       "category": "Fixed Income Investment",
       "accountId": "562b795d-1653-429f-be86-74ead9502813",
-      "createdAt": "2020-10-15T12:00:00.000Z",
-      "updatedAt": "2020-10-15T12:00:00.000Z",
       "providerCode": null,
       "status": "POSTED",
       "paymentData": null,
       "type": "DEBIT",
-      "providerId": null
+      "providerId": null,
+      "createdAt": "2026-10-15T12:00:00.000Z",
+      "updatedAt": "2026-10-15T12:00:00.000Z"
     }
   ],
   "next": "?accountId=562b795d-1653-429f-be86-74ead9502813&after=MjAyMC0xMC0xNVQwMDowMDowMC4wMDBafGE4NTM0Yzg1LTUzY2UtNGYyMS05NGQ3LTUwZTlkMmVlNDk1Nw=="
@@ -83,6 +83,11 @@ Página de transações com cursor para a próxima página.
 |---|---|---|
 | `400` | Parâmetros inválidos: `accountId` ausente/inválido, cursor inválido ou excesso de ids. | `IDS_PARAMETER_EXCEEDS_MAX_LENGTH` |
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `409` | ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização. | `ITEM_CONSENT_TERMINATED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /transactions — Listar transações (page-based, deprecado)
 
@@ -99,10 +104,10 @@ Filtra por `accountId` (obrigatório) — não há filtro por `itemId`. Se `ids`
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
 | `accountId` | query | `string (uuid)` | sim | Identificador primário da conta. |
-| `ids` | query | `array<string (uuid)>` | não | Lista de ids de transação. Se informado, `from`/`to` são descartados. |
+| `ids` | query | `string` | não | Até 500 IDs separados por vírgula. |
 | `from` | query | `string (date)` | não | Filtra `date >= from`. Formato `yyyy-mm-dd`. |
 | `to` | query | `string (date)` | não | Filtra `date <= to`. Formato `yyyy-mm-dd`. |
-| `pageSize` | query | `integer` | não | Tamanho da página (1–500). Padrão 500. Padrão: `500`. |
+| `pageSize` | query | `integer` | não | Tamanho da página (1–500). Padrão 500. Padrão: `20`. |
 | `page` | query | `integer` | não | Página (1-based). Padrão 1. Padrão: `1`. |
 | `createdAtFrom` | query | `string (date-time)` | não | Filtra por horário de ingestão. Formato `yyyy-mm-ddThh:mm:ss.000Z`. |
 
@@ -133,13 +138,13 @@ Página de transações (envelope paginado).
       "balance": 4439.4,
       "category": "Fixed Income Investment",
       "accountId": "562b795d-1653-429f-be86-74ead9502813",
-      "createdAt": "2020-10-15T12:00:00.000Z",
-      "updatedAt": "2020-10-15T12:00:00.000Z",
       "providerCode": null,
       "status": "POSTED",
       "paymentData": null,
       "type": "DEBIT",
-      "providerId": null
+      "providerId": null,
+      "createdAt": "2026-10-15T12:00:00.000Z",
+      "updatedAt": "2026-10-15T12:00:00.000Z"
     },
     {
       "id": "05c693bf-c196-47ea-a28c-8251d6bb8a06",
@@ -152,8 +157,6 @@ Página de transações (envelope paginado).
       "balance": 4651.85,
       "category": "Video streaming",
       "accountId": "562b795d-1653-429f-be86-74ead9502813",
-      "createdAt": "2020-10-15T12:00:00.000Z",
-      "updatedAt": "2020-10-15T12:00:00.000Z",
       "providerCode": null,
       "status": "POSTED",
       "paymentData": null,
@@ -165,7 +168,9 @@ Página de transações (envelope paginado).
         "cnpj": "00000000000000",
         "category": "Video streaming",
         "cnae": "5911100"
-      }
+      },
+      "createdAt": "2026-10-15T12:00:00.000Z",
+      "updatedAt": "2026-10-15T12:00:00.000Z"
     },
     {
       "id": "ff9ed929-edc4-408c-a959-d51f79ab1814",
@@ -176,8 +181,6 @@ Página de transações (envelope paginado).
       "balance": 2468.84,
       "category": "Investment",
       "accountId": "562b795d-1653-429f-be86-74ead9502813",
-      "createdAt": "2020-10-15T12:00:00.000Z",
-      "updatedAt": "2020-10-15T12:00:00.000Z",
       "providerCode": null,
       "status": "POSTED",
       "paymentData": null,
@@ -191,7 +194,9 @@ Página de transações (envelope paginado).
         "cardNumber": "0597",
         "billId": "abced929-edc4-408c-a959-d51f79ab1123"
       },
-      "providerId": null
+      "providerId": null,
+      "createdAt": "2026-10-15T12:00:00.000Z",
+      "updatedAt": "2026-10-15T12:00:00.000Z"
     },
     {
       "id": "6ec156fe-e8ac-4d9a-a4b3-7770529ab01c",
@@ -203,8 +208,6 @@ Página de transações (envelope paginado).
       "balance": 3500,
       "category": "Transfer",
       "accountId": "03cc0eff-4ec5-495c-adb3-1ef9611624fc",
-      "createdAt": "2020-10-15T12:00:00.000Z",
-      "updatedAt": "2020-10-15T12:00:00.000Z",
       "providerCode": "123456",
       "type": "CREDIT",
       "status": "POSTED",
@@ -228,13 +231,15 @@ Página de transações (envelope paginado).
           "routingNumber": "002",
           "documentNumber": {
             "type": "CNPJ",
-            "value": "08.050.608/0001-33"
+            "value": "11.222.333/0001-82"
           }
         },
         "paymentMethod": "TED",
         "referenceNumber": "123456789"
       },
-      "providerId": null
+      "providerId": null,
+      "createdAt": "2026-10-15T12:00:00.000Z",
+      "updatedAt": "2026-10-15T12:00:00.000Z"
     }
   ]
 }
@@ -246,6 +251,11 @@ Página de transações (envelope paginado).
 |---|---|---|
 | `400` | Parâmetros inválidos (ex.: `accountId` ausente ou não-UUID). |  |
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `409` | ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização. | `ITEM_CONSENT_TERMINATED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /transactions/{id} — Recuperar transação
 
@@ -281,13 +291,13 @@ Objeto Transaction.
   "balance": 4439.4,
   "category": "Fixed Income Investment",
   "accountId": "562b795d-1653-429f-be86-74ead9502813",
-  "createdAt": "2020-10-15T12:00:00.000Z",
-  "updatedAt": "2020-10-15T12:00:00.000Z",
   "providerCode": null,
   "status": "POSTED",
   "paymentData": null,
   "type": "DEBIT",
-  "providerId": null
+  "providerId": null,
+  "createdAt": "2026-10-15T12:00:00.000Z",
+  "updatedAt": "2026-10-15T12:00:00.000Z"
 }
 ```
 
@@ -297,6 +307,10 @@ Objeto Transaction.
 |---|---|---|
 | `404` | Transação não encontrada. | `TRANSACTION_NOT_FOUND` |
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## PATCH /transactions/{id} — Atualizar categoria da transação
 
@@ -343,13 +357,13 @@ A transação atualizada (objeto completo, com `category` + `categoryId` novos).
   "category": "Telecommunications",
   "categoryId": "07010000",
   "accountId": "562b795d-1653-429f-be86-74ead9502813",
-  "createdAt": "2020-10-15T12:00:00.000Z",
-  "updatedAt": "2020-10-15T12:00:00.000Z",
   "providerCode": null,
   "status": "POSTED",
   "paymentData": null,
   "type": "DEBIT",
-  "providerId": null
+  "providerId": null,
+  "createdAt": "2026-10-15T12:00:00.000Z",
+  "updatedAt": "2026-10-15T12:00:00.000Z"
 }
 ```
 
@@ -360,6 +374,10 @@ A transação atualizada (objeto completo, com `category` + `categoryId` novos).
 | `400` | Id de transação inválido ou corpo malformado. |  |
 | `404` | Transação não encontrada. |  |
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /categories — Listar categorias
 
@@ -411,6 +429,10 @@ Página de categorias.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /categories/{id} — Recuperar categoria
 
@@ -451,6 +473,10 @@ Objeto Category.
 |---|---|---|
 | `404` | Categoria não encontrada. | `CATEGORY_NOT_FOUND` |
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /categories/rules — Listar regras de categoria
 
@@ -492,6 +518,10 @@ Página de regras de categoria.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## POST /categories/rules — Criar regra de categoria
 
@@ -545,6 +575,10 @@ A regra criada.
 | `400` | Corpo inválido (ex.: `description` ausente/não-string). |  |
 | `404` | `categoryId` não corresponde a nenhuma categoria. | `CATEGORY_NOT_FOUND` |
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## GET /merchants — Buscar estabelecimentos por CNPJ
 
@@ -556,12 +590,12 @@ Resolve uma lista de CNPJs em registros de estabelecimento. Cada CNPJ submetido 
 
 | Nome | Onde | Tipo | Obrigatório | Descrição |
 |---|---|---|---|---|
-| `cnpjs` | query | `string` | sim | Lista de CNPJs separados por vírgula, **somente dígitos** (ex.: `00000000000192,60701190000105`). |
+| `cnpjs` | query | `string` | sim | Lista de CNPJs separados por vírgula, **somente dígitos** (ex.: `11222333000182,11444777000162`). |
 
 ### Exemplo de requisição
 
 ```bash
-curl -X GET "https://api.malvo.io/merchants?cnpjs=00000000000192,60701190000105" \
+curl -X GET "https://api.malvo.io/merchants?cnpjs=11222333000182,11444777000162" \
   -H "X-API-KEY: $MALVO_API_KEY"
 ```
 
@@ -574,8 +608,8 @@ Resultado da busca, particionado em três buckets.
   "foundMerchants": [
     {
       "businessName": "BANCO EXEMPLO S.A.",
-      "cnpj": "00000000000192",
-      "name": "BANCO DO BRASIL",
+      "cnpj": "11222333000182",
+      "name": "BANCO EXEMPLO",
       "cnae": "6422100",
       "category": "Banking"
     }
@@ -591,3 +625,7 @@ Resultado da busca, particionado em três buckets.
 |---|---|---|
 | `400` | Parâmetro `cnpjs` ausente ou malformado. |  |
 | `500` | Erro interno do servidor. | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |

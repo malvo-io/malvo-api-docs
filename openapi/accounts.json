@@ -96,8 +96,6 @@
                       "taxNumber": "416.799.495-01",
                       "owner": "John Doe",
                       "currencyCode": "BRL",
-                      "createdAt": "2026-07-01T12:00:00.000Z",
-                      "updatedAt": "2026-07-19T12:00:00.000Z",
                       "bankData": {
                         "transferNumber": "0001/12345-0",
                         "closingBalance": 120950,
@@ -105,7 +103,9 @@
                         "overdraftContractedLimit": 0,
                         "overdraftUsedLimit": 0,
                         "unarrangedOverdraftAmount": 0
-                      }
+                      },
+                      "createdAt": "2026-10-15T12:00:00.000Z",
+                      "updatedAt": "2026-10-15T12:00:00.000Z"
                     },
                     {
                       "id": "a658c848-e475-457b-8565-d1fffba127c4",
@@ -121,8 +121,6 @@
                       "taxNumber": "416.799.495-01",
                       "owner": "John Doe",
                       "currencyCode": "BRL",
-                      "createdAt": "2026-07-01T12:00:00.000Z",
-                      "updatedAt": "2026-07-19T12:00:00.000Z",
                       "creditData": {
                         "level": "BLACK",
                         "brand": "MASTERCARD",
@@ -134,7 +132,9 @@
                         "creditLimit": 300000,
                         "status": "ACTIVE",
                         "holderType": "MAIN"
-                      }
+                      },
+                      "createdAt": "2026-10-15T12:00:00.000Z",
+                      "updatedAt": "2026-10-15T12:00:00.000Z"
                     }
                   ]
                 }
@@ -169,6 +169,28 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemConsentTerminatedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -213,8 +235,6 @@
                   "taxNumber": "416.799.495-01",
                   "owner": "John Doe",
                   "currencyCode": "BRL",
-                  "createdAt": "2026-07-01T12:00:00.000Z",
-                  "updatedAt": "2026-07-19T12:00:00.000Z",
                   "bankData": {
                     "transferNumber": "0001/12345-0",
                     "closingBalance": 120950,
@@ -222,7 +242,9 @@
                     "overdraftContractedLimit": 0,
                     "overdraftUsedLimit": 0,
                     "unarrangedOverdraftAmount": 0
-                  }
+                  },
+                  "createdAt": "2026-10-15T12:00:00.000Z",
+                  "updatedAt": "2026-10-15T12:00:00.000Z"
                 }
               }
             }
@@ -256,6 +278,18 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -324,6 +358,18 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -332,7 +378,7 @@
       "get": {
         "tags": ["Accounts"],
         "summary": "Listar extratos da conta",
-        "description": "Recupera todos os extratos (PDF) coletados para a conta. O campo `url` é uma URL assinada válida por 30 minutos. O formato de `monthYear` é MM-YYYY.",
+        "description": "Valida a conta e responde página vazia (page=1, total=0, totalPages=1, results=[]). Arquivos de extrato ainda não são coletados; não use esta operação para exportar transações.",
         "operationId": "listAccountStatements",
         "parameters": [
           {
@@ -417,6 +463,18 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -469,7 +527,6 @@
                   "results": [
                     {
                       "id": "05c693bf-c196-47ea-a28c-8251d6bb8a06",
-                      "accountId": "5e9f8f8f-f8f8-4f8f-8f8f-8f8f8f8f8f8f",
                       "dueDate": "2023-07-20T00:00:00",
                       "totalAmount": 50000,
                       "totalAmountCurrencyCode": "BRL",
@@ -478,23 +535,14 @@
                       "financeCharges": [
                         {
                           "id": "123456bf-c196-47ea-a28c-8251d6bb8777",
-                          "creditCardBillId": "05c693bf-c196-47ea-a28c-8251d6bb8a06",
                           "type": "IOF",
                           "amount": 20.51,
                           "currencyCode": "BRL",
                           "additionalInfo": "NA"
                         }
                       ],
-                      "payments": [
-                        {
-                          "id": "7b1e2c3d-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
-                          "valueType": "FULL_PAYMENT",
-                          "paymentDate": "2023-07-18T00:00:00.000Z",
-                          "paymentMode": "PIX",
-                          "amount": 50000,
-                          "currencyCode": "BRL"
-                        }
-                      ]
+                      "accountId": "562b795d-1653-429f-be86-74ead9502813",
+                      "payments": []
                     }
                   ]
                 }
@@ -529,6 +577,28 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemConsentTerminatedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -577,16 +647,7 @@
                       "additionalInfo": "NA"
                     }
                   ],
-                  "payments": [
-                    {
-                      "id": "7b1e2c3d-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
-                      "valueType": "FULL_PAYMENT",
-                      "paymentDate": "2023-07-18T00:00:00.000Z",
-                      "paymentMode": "PIX",
-                      "amount": 50000,
-                      "currencyCode": "BRL"
-                    }
-                  ]
+                  "payments": []
                 }
               }
             }
@@ -620,6 +681,18 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -684,6 +757,14 @@
             "type": "object",
             "description": "Dados adicionais relacionados ao erro, quando houver.",
             "additionalProperties": true
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador extra do erro, presente só em `API_KEY_MISSING_OR_INVALID`."
           }
         }
       },
@@ -795,27 +876,45 @@
         "description": "Dados específicos de contas bancárias (type=BANK). Todos os campos são opcionais/nuláveis.",
         "properties": {
           "transferNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Número completo (código da agência / número da conta), ex.: 0001/12345-0."
           },
           "closingBalance": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Saldo incluindo transações ainda não lançadas."
           },
           "automaticallyInvestedBalance": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Saldo automaticamente investido pela instituição."
           },
           "overdraftContractedLimit": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Limite contratado de cheque especial."
           },
           "overdraftUsedLimit": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Limite utilizado de cheque especial."
           },
           "unarrangedOverdraftAmount": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Crédito emergencial acima do limite contratado de cheque especial (adiantamento a depositante)."
           },
           "hasReservedBalance": {
@@ -837,7 +936,10 @@
         "required": ["identification", "availableAmounts"],
         "properties": {
           "name": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Nome dado pelo usuário à reserva."
           },
           "identification": {
@@ -864,7 +966,10 @@
             "type": "string"
           },
           "remuneration": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "description": "Informações de remuneração da reserva.",
             "properties": {
               "preFixedRate": {
@@ -904,51 +1009,93 @@
         "description": "Dados específicos de contas de cartão de crédito (type=CREDIT). Todos os campos são opcionais/nuláveis.",
         "properties": {
           "level": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Nível do cartão (ex.: BLACK, Signature)."
           },
           "brand": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Bandeira do cartão (ex.: MASTERCARD, Visa, Elo)."
           },
           "balanceCloseDate": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time",
             "description": "Data em que a fatura atual fechou."
           },
           "balanceDueDate": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time",
             "description": "Data de vencimento da fatura."
           },
           "availableCreditLimit": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Limite de crédito disponível para gastar."
           },
           "balanceForeignCurrency": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Saldo em USD."
           },
           "minimumPayment": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Pagamento mínimo devido."
           },
           "creditLimit": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Valor máximo que pode ser gasto."
           },
           "isLimitFlexible": {
-            "type": "boolean",
+            "type": [
+              "boolean",
+              "null"
+            ],
             "description": "Se o limite pode ser ajustado; retornado apenas quando informado pela instituição."
           },
           "status": {
-            "type": "string",
-            "enum": ["ACTIVE", "BLOCKED", "CANCELLED"],
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ACTIVE",
+              "BLOCKED",
+              "CANCELLED",
+              null
+            ],
             "description": "Status do cartão de crédito."
           },
           "holderType": {
-            "type": "string",
-            "enum": ["MAIN", "ADDITIONAL"],
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "MAIN",
+              "ADDITIONAL",
+              null
+            ],
             "description": "Tipo de titular do cartão."
           },
           "disaggregatedCreditLimits": {
@@ -1002,23 +1149,41 @@
             "type": "string"
           },
           "lineName": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Ex.: Limite de Crédito."
           },
           "lineNameAdditionalInfo": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "limitAmount": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "limitAmountCurrencyCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "availableAmount": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "availableAmountCurrencyCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -1043,11 +1208,17 @@
             "description": "Conjunto completo de saldos por moeda/tipo recebido do provedor."
           },
           "blockedBalance": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Saldo bloqueado."
           },
           "automaticallyInvestedBalance": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "Saldo automaticamente investido pela instituição."
           },
           "currencyCode": {
@@ -1058,6 +1229,13 @@
             "type": ["string", "null"],
             "format": "date-time",
             "description": "Momento real da coleta persistida; null quando nenhum saldo foi coletado."
+          },
+          "closingBalance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Saldo de fechamento, quando disponível; não implica nova consulta à instituição."
           }
         }
       },
@@ -1153,13 +1331,21 @@
       "BillFinanceCharge": {
         "type": "object",
         "description": "Encargo financeiro de uma fatura.",
-        "required": ["id", "creditCardBillId", "type", "amount", "currencyCode"],
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "currencyCode"
+        ],
         "properties": {
           "id": {
             "type": "string"
           },
           "creditCardBillId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Identificador da fatura pai (presente na recuperação individual)."
           },
           "type": {
@@ -1173,7 +1359,10 @@
             "type": "string"
           },
           "additionalInfo": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Campo livre, obrigatório quando type = OTHER."
           }
         }
@@ -1203,6 +1392,271 @@
           },
           "currencyCode": {
             "type": "string"
+          }
+        }
+      },
+      "ItemConsentTerminatedError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "codeDescription",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "const": 409
+          },
+          "message": {
+            "type": "string"
+          },
+          "codeDescription": {
+            "const": "ITEM_CONSENT_TERMINATED"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "itemId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "accountId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "enum": [
+                  "CONSENT_REVOKED",
+                  "CONSENT_NOT_GRANTED",
+                  "CONSENT_EXPIRED",
+                  "RECONSENT_REQUIRED"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequiredError": {
+        "type": "object",
+        "description": "Erro `402` da cobrança e dos planos de Open Finance. Os campos `invoiceUrl`, `billingUrl` e `retryAfterSeconds` vêm só em `BILLING_ACCESS_SUSPENDED`; `data` vem só em `PLAN_CONSENT_LIMIT_REACHED`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 402
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto em português para o dono da conta. Pode mudar; não compare."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "BILLING_ACCESS_SUSPENDED",
+              "PLAN_ACCEPTANCE_REQUIRED",
+              "PLAN_CONSENT_LIMIT_REACHED",
+              "CREDITS_EXHAUSTED"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "data": {
+            "type": "object",
+            "description": "Só em `PLAN_CONSENT_LIMIT_REACHED`.",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ],
+                "description": "Plano da conta. `business` aparece quando a volta ao Personal já foi pedida e o limite já vale."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Consentimentos ativos permitidos.",
+                "example": 10
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos ativos agora.",
+                "example": 10
+              }
+            }
+          },
+          "invoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Fatura vencida mais antiga, para pagar. `null` quando não há link."
+          },
+          "billingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Página de cobrança do painel."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "Igual ao cabeçalho `Retry-After`.",
+            "example": 3600
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "clientDisabled": {
+                "summary": "Aplicação desativada",
+                "value": {
+                  "code": 401,
+                  "message": "Client disabled",
+                  "codeDescription": "CLIENT_DISABLED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "clientRevoked": {
+                "summary": "Aplicação removida",
+                "value": {
+                  "code": 401,
+                  "message": "Client revoked",
+                  "codeDescription": "CLIENT_REVOKED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "apiKeyMissingOrInvalid": {
+                "summary": "Chave ausente, inválida ou vencida",
+                "value": {
+                  "code": 403,
+                  "message": "Missing or invalid authorization token",
+                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                }
+              },
+              "teamSuspended": {
+                "summary": "Conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Team is suspended",
+                  "codeDescription": "TEAM_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (API de produção suspensa)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. A API de produção e as novas conexões estão suspensas. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "`TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 360
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "example": {
+              "code": 429,
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+            }
           }
         }
       }

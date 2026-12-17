@@ -341,10 +341,12 @@ Array de insights agregados, um objeto `ItemInsights` por `itemId` solicitado.
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `400` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `401` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `429` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `500` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `400` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## POST /categorization — Categorizar e enriquecer transações
 
@@ -415,10 +417,12 @@ Resultados do enriquecimento, um por transação enviada.
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `400` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `401` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `429` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `500` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `400` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
 
 ## POST /recurring-payments — Detectar pagamentos recorrentes
 
@@ -476,7 +480,10 @@ Array de padrões de pagamento recorrente detectados.
 
 | Status | Descrição | `codeDescription` |
 |---|---|---|
-| `400` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `401` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `429` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
-| `500` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida), 401 (não autenticado), 429 (limite de taxa) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `400` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `429` | `TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir. | `TOO_MANY_REQUESTS` |
+| `500` | Resposta de erro padrão. Aplica-se a 400 (requisição inválida) e 500 (erro interno). | `INTERNAL_SERVER_ERROR` |
+| `403` | Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel. | `API_KEY_MISSING_OR_INVALID`, `TEAM_SUSPENDED` |
+| `409` | ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização. | `ITEM_CONSENT_TERMINATED` |
+| `401` | A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve. | `CLIENT_DISABLED`, `CLIENT_REVOKED` |
+| `402` | Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto. | `BILLING_ACCESS_SUSPENDED`, `PLAN_ACCEPTANCE_REQUIRED` |
