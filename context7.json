@@ -1,10 +1,10 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Malvo API",
-  "description": "API REST da Malvo: dados de Open Finance Brasil e Open Banking AIS (autenticação, Connect Widget, items e consentimentos, contas, faturas, transações, investimentos, empréstimos, identidade, alertas de saldo, verificação de conta e webhooks), planos e erros de cobrança, e a API do Contadores para escritórios contábeis (/contadores/v1, leitura e escrita). Referência de cada endpoint com curl e JSON.",
+  "description": "Malvo REST API for Open Finance Brasil and Open Banking AIS data (authentication, Connect Widget, items and consents, accounts, bills, transactions, investments, loans, identity, balance alerts, account verification and webhooks), plans and billing errors, and the Contadores API for accounting firms (/contadores/v1, read and write). Guides with curl and JSON examples.",
   "branch": "main",
   "folders": [
-    "docs"
+    "docs/en"
   ],
   "excludeFolders": [
     "tests",
@@ -13,25 +13,25 @@
   ],
   "excludeFiles": [],
   "rules": [
-    "Autentique no servidor: POST /auth com clientId e clientSecret devolve uma apiKey válida por 2 horas; envie-a no header X-API-KEY em todas as outras chamadas.",
-    "apiKey ausente ou vencida responde 403 API_KEY_MISSING_OR_INVALID em qualquer rota: gere outra em POST /auth e repita uma vez. Renove também perto de 1h50.",
-    "401 só vem de credenciais erradas no POST /auth (CLIENT_KEYS_UNAUTHORIZED) ou de aplicação desativada ou revogada (CLIENT_DISABLED, CLIENT_REVOKED); um novo POST /auth não resolve.",
-    "Use sempre a base URL https://api.malvo.io; não existem subdomínios de API.",
-    "Nunca exponha clientSecret nem apiKey no front-end ou em apps móveis; gere um connectToken de 30 minutos com POST /connect_token e entregue só ele ao Connect Widget.",
-    "A Malvo faz só agregação e categorização de dados; não há iniciação de pagamentos.",
-    "Listas paginadas usam page (base 1) e pageSize e terminam quando page >= totalPages; GET /v2/transactions usa cursor e termina quando next é null.",
-    "Use GET /v2/transactions em integrações novas; GET /transactions está depreciado.",
-    "Trate erros pelo codeDescription do envelope GlobalErrorResponse, nunca pelo texto de message.",
-    "O limite padrão é 360 requisições por minuto por IP; PATCH /items/{id} aceita só 20. No 429, aguarde RateLimit-Reset ou Retry-After e repita com backoff exponencial e jitter.",
-    "Trate 402 pelo codeDescription: PLAN_CONSENT_LIMIT_REACHED (plano Personal, até 10 consentimentos ativos; não reabra o Connect em loop), PLAN_ACCEPTANCE_REQUIRED, BILLING_ACCESS_SUSPENDED e CREDITS_EXHAUSTED.",
-    "O Sandbox é grátis e não recebe os 402 de cobrança; planos e cobrança valem só para aplicações de Produção.",
-    "403 TEAM_SUSPENDED quer dizer conta indisponível: pare de repetir e fale com o suporte da Malvo. Com o token do Connect Widget, a API responde 403 SERVICE_UNAVAILABLE.",
-    "DELETE /items/{id} pode responder 503 ITEM_DELETION_TEMPORARILY_UNAVAILABLE com Retry-After: aguarde e repita. O consentimento pode ficar em REVOCATION_PENDING até a revogação terminar.",
-    "Os webhooks são a fonte da verdade do estado do Item; o onSuccess do Connect Widget é best-effort.",
-    "Verifique o header Malvo-Signature (HMAC-SHA256 de {t}.{corpo cru} com o signing secret) antes de processar um webhook e deduplique por eventId.",
-    "Aplicação do produto Contadores só assina eventos contadores.*; aplicação de Open Finance não recebe os eventos de acesso e de escrita do Contadores.",
-    "No /contadores/v1, use uma aplicação do produto Contadores; cada rota pede o seu escopo (sem ele, 403 PERMISSION_REQUIRED) e as escritas pedem o header Idempotency-Key; repita com a mesma chave para não duplicar.",
-    "Não fixe IDs de conectores no código; consulte GET /connectors em tempo de execução.",
-    "Ofereça ao usuário uma ação de desconectar que chame DELETE /items/{id} para revogar o consentimento."
+    "Authenticate on the server: POST /auth with clientId and clientSecret returns an apiKey valid for 2 hours; send it in the X-API-KEY header on every other call.",
+    "A missing or expired apiKey returns 403 API_KEY_MISSING_OR_INVALID on any route: get a new one from POST /auth and retry once. Also renew it at about 1h50.",
+    "401 only comes from wrong credentials in POST /auth (CLIENT_KEYS_UNAUTHORIZED) or a disabled or revoked application (CLIENT_DISABLED, CLIENT_REVOKED); a new POST /auth does not fix it.",
+    "Always use the base URL https://api.malvo.io; there are no API subdomains.",
+    "Never expose clientSecret or apiKey in a front-end or mobile app; create a 30-minute connectToken with POST /connect_token and hand only that to the Connect Widget.",
+    "Malvo only aggregates and categorizes data; there is no payment initiation.",
+    "Paginated lists use page (1-based) and pageSize and end when page >= totalPages; GET /v2/transactions uses a cursor and ends when next is null.",
+    "Use GET /v2/transactions in new integrations; GET /transactions is deprecated.",
+    "Handle errors by the codeDescription of the GlobalErrorResponse envelope, never by the message text.",
+    "The default limit is 360 requests per minute per IP; PATCH /items/{id} allows only 20. On 429, wait for RateLimit-Reset or Retry-After and retry with exponential backoff and jitter.",
+    "Handle 402 by codeDescription: PLAN_CONSENT_LIMIT_REACHED (Personal plan, up to 10 active consents; do not reopen the Connect Widget in a loop), PLAN_ACCEPTANCE_REQUIRED, BILLING_ACCESS_SUSPENDED and CREDITS_EXHAUSTED.",
+    "Sandbox is free and never returns the billing 402 errors; plans and billing apply only to Production applications.",
+    "403 TEAM_SUSPENDED means the account is unavailable: stop retrying and contact Malvo support. With the Connect Widget token, the API answers 403 SERVICE_UNAVAILABLE.",
+    "DELETE /items/{id} can answer 503 ITEM_DELETION_TEMPORARILY_UNAVAILABLE with Retry-After: wait and retry. The consent may stay in REVOCATION_PENDING until revocation finishes.",
+    "Webhooks are the source of truth for the Item state; the Connect Widget onSuccess callback is best-effort.",
+    "Verify the Malvo-Signature header (HMAC-SHA256 of {t}.{raw body} with the signing secret) before processing a webhook, and deduplicate by eventId.",
+    "A Contadores application only subscribes to contadores.* events; an Open Finance application does not receive the Contadores access and write events.",
+    "On /contadores/v1, use a Contadores product application; each write route needs its scope (otherwise 403 PERMISSION_REQUIRED) and the Idempotency-Key header; retry with the same key to avoid duplicates.",
+    "Do not hard-code connector IDs; call GET /connectors at runtime.",
+    "Give the user a disconnect action that calls DELETE /items/{id} to revoke the consent."
   ]
 }

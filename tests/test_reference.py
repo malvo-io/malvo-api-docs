@@ -256,10 +256,16 @@ class Context7ConfigTests(unittest.TestCase):
             self.assertEqual(len(values), len(set(values)))
             self.assertTrue(all(1 <= len(value) <= 255 for value in values))
 
-    def test_indexes_the_markdown_and_excludes_tooling(self):
-        self.assertEqual(self.config['folders'], ['docs'])
-        self.assertTrue((ROOT / 'docs' / 'overview.md').exists())
+    def test_indexes_the_english_guides_and_excludes_tooling(self):
+        # Context7 skips pages that are not in English; a Portuguese-only index fails with a language mismatch.
+        self.assertEqual(self.config['folders'], ['docs/en'])
+        self.assertTrue((ROOT / 'docs' / 'en' / 'overview.md').exists())
         self.assertLessEqual({'tests', 'scripts'}, set(self.config['excludeFolders']))
+
+    def test_every_portuguese_guide_has_an_english_pair(self):
+        portuguese = sorted(path.name for path in (ROOT / 'docs').glob('*.md'))
+        english = sorted(path.name for path in (ROOT / 'docs' / 'en').glob('*.md'))
+        self.assertEqual(english, portuguese)
 
 
 if __name__ == '__main__':

@@ -11,6 +11,7 @@ A documentação completa, com guias e referência interativa, fica em https://d
 - `docs/sdks.md`: SDKs publicados (Node, React, React Native, Flutter).
 - `docs/webhooks.md`: assinatura `Malvo-Signature`, eventos e reentregas.
 - `docs/contadores.md`: resumo da API do Contadores para escritórios contábeis (leitura e escrita), com links para o guia completo.
+- `docs/en/*.md`: os mesmos guias em inglês. É a pasta que o Context7 indexa, porque ele só indexa documentação em inglês e pula as páginas em outro idioma. Ao mudar um guia em `docs/`, mude também o par em `docs/en/`.
 - `docs/endpoints/<grupo>.md`: referência de cada endpoint, com requisição `curl` e resposta JSON. Gerado a partir de `openapi/`; não edite à mão.
 - `openapi/*.json`: specs OpenAPI públicas da API.
 - `context7.json`: configuração do Context7.
