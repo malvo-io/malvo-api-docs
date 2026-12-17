@@ -15,7 +15,7 @@ CONTEXT7_FIELDS = {'$schema', 'projectTitle', 'description', 'branch', 'folders'
 PUBLISHED_FILES = ['README.md', 'context7.json', *sorted(str(path.relative_to(ROOT)) for folder in ('docs', 'openapi') for path in (ROOT / folder).rglob('*') if path.is_file())]
 ALLOWED_HOSTS = {'api.malvo.io', 'docs.malvo.io', 'malvo.io', 'context7.com', 'nubank.com.br', 'your.app', 'api.your-app.com', 'auth.example', 'files.example.com'}
 SECRET_PATTERN = re.compile(r'sk_[A-Za-z0-9]|pk_[A-Za-z0-9]|whsec_[A-Za-z0-9]|Bearer ey|AKIA[0-9A-Z]{12}|-----BEGIN [A-Z ]*KEY-----')
-INFRASTRUCTURE_PATTERN = re.compile(r'://localhost|localhost:\d|staging|amazonaws|\baws\b|\becs\b|pulumi|\bsqs\b|railway|infraestrutura|\bworker\b|mocks? locais|analysis api', re.I)
+INFRASTRUCTURE_PATTERN = re.compile(r'://localhost|localhost:\d|staging|amazonaws|\baws\b|\becs\b|pulumi|\bsqs\b|railway|infraestrutura|infrastructure|\bworker\b|mocks? locais|local mocks?|analysis api', re.I)
 CPF_PATTERN = re.compile(r'(?<![\d/-])(?<!\d\.)(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?![\d/-]|\.\d)')
 CNPJ_PATTERN = re.compile(r'(?<![\d/-])(?<!\d\.)(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}|\d{14})(?![\d/-]|\.\d)')
 
@@ -48,6 +48,10 @@ def valid_documents(text):
 
 def committed_documents():
     return {path.relative_to(ROOT).as_posix(): path.read_text() for path in sorted((ROOT / module.OUTPUT_DIR).glob('*.md'))}
+
+
+def committed_english_documents():
+    return {path.relative_to(ROOT).as_posix(): path.read_text() for path in sorted((ROOT / module.EN_OUTPUT_DIR).glob('*.md'))}
 
 
 def remove_section(markdown, method, path):
@@ -102,6 +106,57 @@ class GeneratedReferenceTests(unittest.TestCase):
         for name, document in module.load_specs(ROOT):
             with self.subTest(spec=name):
                 self.assertEqual([server['url'] for server in document.get('servers', [])], [module.BASE_URL])
+
+
+class EnglishReferenceTests(unittest.TestCase):
+    # Context7 only indexes English pages, so the per-route reference is generated a second time in English.
+    PORTUGUESE_LABELS = re.compile(r'Gerado a partir|Não edite|Operações|Autenticação|Parâmetros|Obrigatório|Descrição|Corpo da requisição|Exemplo de requisição|### Resposta|### Erros|Valores:|Padrão:|Depreciada|\| sim \||\| não \|')
+
+    def test_every_spec_string_has_an_english_translation_and_none_is_unused(self):
+        _, untranslated, unused = module.render_english(ROOT)
+        self.assertEqual(untranslated, [])
+        self.assertEqual(unused, [])
+
+    def test_committed_english_files_match_the_generator(self):
+        documents, _, _ = module.render_english(ROOT)
+        self.assertEqual(committed_english_documents(), documents)
+
+    def test_every_portuguese_reference_has_an_english_pair(self):
+        portuguese = sorted(path.name for path in (ROOT / module.OUTPUT_DIR).glob('*.md'))
+        english = sorted(path.name for path in (ROOT / module.EN_OUTPUT_DIR).glob('*.md'))
+        self.assertEqual(english, portuguese)
+
+    def test_every_operation_has_an_english_section_with_curl_and_success_example(self):
+        self.assertEqual(module.missing_operations(ROOT, committed_english_documents(), module.EN_OUTPUT_DIR), [])
+
+    def test_english_pages_keep_no_portuguese_labels(self):
+        for name, text in committed_english_documents().items():
+            with self.subTest(file=name):
+                self.assertIsNone(self.PORTUGUESE_LABELS.search(text))
+
+    def test_translation_keeps_codes_and_code_spans(self):
+        catalog = json.loads((ROOT / module.EN_CATALOG).read_text())
+        for source, target in catalog.items():
+            with self.subTest(source=source[:60]):
+                for token in re.findall(r'`[^`]+`|\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b', source):
+                    self.assertIn(token, target)
+
+    def test_missing_translation_is_reported(self):
+        locale = module.english(ROOT)
+        documents = spec_documents()
+        dict(documents)['auth']['paths']['/auth']['post']['summary'] = 'Resumo novo sem tradução'
+        module.render('auth', dict(documents)['auth'], locale)
+        self.assertEqual(locale.missing, ['Resumo novo sem tradução'])
+
+    def test_english_links_stay_inside_docs_en(self):
+        for path in sorted((ROOT / 'docs' / 'en').rglob('*.md')):
+            for target in re.findall(r'\]\(([^)\s#]+)', path.read_text()):
+                if target.startswith('http'):
+                    continue
+                with self.subTest(file=path.name, link=target):
+                    resolved = (path.parent / target).resolve()
+                    self.assertTrue(resolved.exists())
+                    self.assertTrue(resolved.is_relative_to((ROOT / 'docs' / 'en').resolve()))
 
 
 class ExampleSchemaTests(unittest.TestCase):
@@ -258,9 +313,16 @@ class Context7ConfigTests(unittest.TestCase):
 
     def test_indexes_the_english_guides_and_excludes_tooling(self):
         # Context7 skips pages that are not in English; a Portuguese-only index fails with a language mismatch.
-        self.assertEqual(self.config['folders'], ['docs/en'])
+        self.assertEqual(self.config['folders'], ['docs/en', 'docs/en/endpoints'])
         self.assertTrue((ROOT / 'docs' / 'en' / 'overview.md').exists())
+        self.assertTrue((ROOT / 'docs' / 'en' / 'endpoints' / 'auth.md').exists())
         self.assertLessEqual({'tests', 'scripts'}, set(self.config['excludeFolders']))
+        # A bare name in excludeFolders matches that folder anywhere in the tree.
+        self.assertFalse({'en', 'endpoints'} & set(self.config['excludeFolders']))
+        # folders is a regex, so "docs/en" also matches "docs/endpoints"; exclude the Portuguese reference explicitly.
+        self.assertIn('docs/endpoints', self.config['excludeFolders'])
+        for path in ('docs/en/overview.md', 'docs/en/endpoints/auth.md'):
+            self.assertFalse(any(re.search(pattern, path) for pattern in self.config['excludeFolders']), path)
 
     def test_every_portuguese_guide_has_an_english_pair(self):
         portuguese = sorted(path.name for path in (ROOT / 'docs').glob('*.md'))

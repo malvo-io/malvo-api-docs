@@ -1,15 +1,17 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Malvo API",
-  "description": "Malvo REST API for Open Finance Brasil and Open Banking AIS data (authentication, Connect Widget, items and consents, accounts, bills, transactions, investments, loans, identity, balance alerts, account verification and webhooks), plans and billing errors, and the Contadores API for accounting firms (/contadores/v1, read and write). Guides with curl and JSON examples.",
+  "description": "Malvo REST API for Open Finance Brasil and Open Banking AIS data (authentication, Connect Widget, items and consents, accounts, bills, transactions, investments, loans, identity, balance alerts, account verification and webhooks), plans and billing errors, and the Contadores API for accounting firms (/contadores/v1, read and write). Guides and a per-route reference with curl and JSON examples.",
   "branch": "main",
   "folders": [
-    "docs/en"
+    "docs/en",
+    "docs/en/endpoints"
   ],
   "excludeFolders": [
     "tests",
     "scripts",
-    "openapi"
+    "openapi",
+    "docs/endpoints"
   ],
   "excludeFiles": [],
   "rules": [

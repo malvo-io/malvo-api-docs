@@ -17,7 +17,7 @@ curl -X POST "https://api.malvo.io/webhooks" \
 - Up to 5 webhooks per event per application (`400 WEBHOOK_LIMIT_REACHED`).
 - A `webhookUrl` in the `options` of `POST /connect_token` receives the events of that Item, in addition to the application's webhooks.
 
-Route reference: [`endpoints/webhooks.md`](../endpoints/webhooks.md) (Portuguese).
+Route reference: [`endpoints/webhooks.md`](endpoints/webhooks.md).
 
 ## Delivery body
 

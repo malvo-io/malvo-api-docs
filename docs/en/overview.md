@@ -2,7 +2,7 @@
 
 Malvo is a data layer for Open Finance Brasil and Open Banking AIS (Europe and the United Kingdom). The API aggregates and categorizes data from accounts, credit cards and bills, transactions, investments, loans and identity. Malvo does **data aggregation only**: there is no payment initiation (PISP), no Pix and no boletos.
 
-This English guide is a translation of the Portuguese guides in [`docs/`](..). The per-endpoint reference, with `curl` examples and JSON responses, is in [`docs/endpoints/`](../endpoints) (Portuguese). The full documentation is at https://docs.malvo.io.
+This English guide is a translation of the Portuguese guides in `docs/`. The per-endpoint reference, with `curl` examples and JSON responses, is in [`endpoints/`](endpoints). The full documentation is at https://docs.malvo.io.
 
 - First integration, end to end: [`quickstart.md`](quickstart.md).
 - Server, web and mobile SDKs: [`sdks.md`](sdks.md).

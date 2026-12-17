@@ -8,6 +8,8 @@ from urllib.parse import quote
 
 SPEC_DIR = 'openapi'
 OUTPUT_DIR = 'docs/endpoints'
+EN_OUTPUT_DIR = 'docs/en/endpoints'
+EN_CATALOG = 'scripts/reference_en.json'
 BASE_URL = 'https://api.malvo.io'
 DOCS_URL = 'https://docs.malvo.io'
 METHODS = ('get', 'put', 'post', 'patch', 'delete')
@@ -20,6 +22,92 @@ FORMAT_EXAMPLES = {
     'url': 'https://your.app/callback',
     'email': 'user@example.com',
 }
+LABELS = {
+    'pt': {
+        'generated': 'Gerado a partir de `{source}` por `scripts/generate_reference.py`. Não edite à mão.',
+        'base_url': 'Base URL',
+        'auth_summary': 'Autenticação: troque `clientId` e `clientSecret` por uma `apiKey` em `POST /auth` e envie-a no header `X-API-KEY` (TTL de 2 horas). Faça isso só no servidor.',
+        'format': 'Formato: JSON (`Content-Type: application/json`).',
+        'errors_summary': 'Erros: envelope `GlobalErrorResponse` (`code`, `message`, `codeDescription`). Veja [a visão geral](../overview.md).',
+        'operations': 'Operações',
+        'deprecated': '> **Depreciada.**',
+        'auth_none': '**Autenticação:** nenhuma. Esta rota não usa o header `X-API-KEY`.',
+        'auth_key': '**Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).',
+        'parameters': 'Parâmetros',
+        'parameters_header': '| Nome | Onde | Tipo | Obrigatório | Descrição |',
+        'yes': 'sim',
+        'no': 'não',
+        'values': 'Valores',
+        'default': 'Padrão',
+        'body': 'Corpo da requisição',
+        'body_header': '| Campo | Tipo | Obrigatório | Descrição |',
+        'body_schema': 'Schema: `{schema}`. Veja o exemplo na requisição.',
+        'request_example': 'Exemplo de requisição',
+        'response': 'Resposta',
+        'no_body': 'Sem corpo de resposta.',
+        'errors': 'Erros',
+        'errors_header': '| Status | Descrição | `codeDescription` |',
+    },
+    'en': {
+        'generated': 'Generated from `{source}` by `scripts/generate_reference.py`. Do not edit by hand.',
+        'base_url': 'Base URL',
+        'auth_summary': 'Authentication: exchange `clientId` and `clientSecret` for an `apiKey` in `POST /auth` and send it in the `X-API-KEY` header (2-hour TTL). Do this on the server only.',
+        'format': 'Format: JSON (`Content-Type: application/json`).',
+        'errors_summary': 'Errors: `GlobalErrorResponse` envelope (`code`, `message`, `codeDescription`). See [the overview](../overview.md).',
+        'operations': 'Operations',
+        'deprecated': '> **Deprecated.**',
+        'auth_none': '**Authentication:** none. This route does not use the `X-API-KEY` header.',
+        'auth_key': '**Authentication:** `X-API-KEY` header with the `apiKey` from `POST /auth` (2-hour TTL).',
+        'parameters': 'Parameters',
+        'parameters_header': '| Name | In | Type | Required | Description |',
+        'yes': 'yes',
+        'no': 'no',
+        'values': 'Values',
+        'default': 'Default',
+        'body': 'Request body',
+        'body_header': '| Field | Type | Required | Description |',
+        'body_schema': 'Schema: `{schema}`. See the request example.',
+        'request_example': 'Request example',
+        'response': 'Response',
+        'no_body': 'No response body.',
+        'errors': 'Errors',
+        'errors_header': '| Status | Description | `codeDescription` |',
+    },
+}
+
+
+class Locale:
+    """Fixed labels plus a translation of each prose string taken from the specs."""
+
+    def __init__(self, language, output_dir, catalog=None):
+        self.language = language
+        self.output_dir = output_dir
+        self.labels = LABELS[language]
+        self.catalog = catalog
+        self.missing = []
+        self.used = set()
+
+    def __getitem__(self, key):
+        return self.labels[key]
+
+    def text(self, value):
+        if not value or self.catalog is None:
+            return value
+        self.used.add(value)
+        if value not in self.catalog:
+            if value not in self.missing:
+                self.missing.append(value)
+            return value
+        return self.catalog[value]
+
+
+PT = Locale('pt', OUTPUT_DIR)
+
+
+def english(root):
+    return Locale('en', EN_OUTPUT_DIR, json.loads((Path(root) / EN_CATALOG).read_text()))
+
+
 def load_specs(root):
     return [(path.stem, json.loads(path.read_text())) for path in sorted((Path(root) / SPEC_DIR).glob('*.json'))]
 
@@ -156,12 +244,12 @@ def cell(text):
     return absolute_links(' '.join(str(text).split())).replace('|', '\\|') if text else ''
 
 
-def describe_field(schema, description):
-    parts = [description] if description else []
+def describe_field(schema, description, locale=PT):
+    parts = [locale.text(description)] if description else []
     if schema.get('enum'):
-        parts.append('Valores: ' + ', '.join(f'`{value}`' for value in schema['enum']) + '.')
+        parts.append(f'{locale["values"]}: ' + ', '.join(f'`{value}`' for value in schema['enum']) + '.')
     if 'default' in schema:
-        parts.append(f'Padrão: `{json.dumps(schema["default"], ensure_ascii=False)}`.')
+        parts.append(f'{locale["default"]}: `{json.dumps(schema["default"], ensure_ascii=False)}`.')
     return cell(' '.join(parts))
 
 
@@ -223,14 +311,14 @@ def is_public(document, operation):
     return operation.get('security', document.get('security', [])) == []
 
 
-def render_parameters(document, parameters_list):
+def render_parameters(document, parameters_list, locale=PT):
     if not parameters_list:
         return []
-    lines = ['### Parâmetros', '', '| Nome | Onde | Tipo | Obrigatório | Descrição |', '|---|---|---|---|---|']
+    lines = [f'### {locale["parameters"]}', '', locale['parameters_header'], '|---|---|---|---|---|']
     for parameter in parameters_list:
         schema = parameter.get('schema', {})
-        required = 'sim' if parameter.get('required') else 'não'
-        lines.append(f'| `{parameter["name"]}` | {parameter["in"]} | `{cell(type_label(document, schema))}` | {required} | {describe_field(resolve(document, schema), parameter.get("description"))} |')
+        required = locale['yes'] if parameter.get('required') else locale['no']
+        lines.append(f'| `{parameter["name"]}` | {parameter["in"]} | `{cell(type_label(document, schema))}` | {required} | {describe_field(resolve(document, schema), parameter.get("description"), locale)} |')
     return lines + ['']
 
 
@@ -245,25 +333,25 @@ def object_fields(document, schema):
     return properties, required
 
 
-def render_body(document, operation):
+def render_body(document, operation, locale=PT):
     body = resolve(document, operation['requestBody'])
     content = body.get('content', {}).get('application/json', {})
-    lines = ['### Corpo da requisição', '']
+    lines = [f'### {locale["body"]}', '']
     if body.get('description'):
-        lines += [absolute_links(body['description']), '']
+        lines += [absolute_links(locale.text(body['description'])), '']
     properties, required = object_fields(document, content.get('schema', {}))
     if properties:
-        lines += ['| Campo | Tipo | Obrigatório | Descrição |', '|---|---|---|---|']
+        lines += [locale['body_header'], '|---|---|---|---|']
         for name, schema in properties.items():
-            flag = 'sim' if name in required else 'não'
-            lines.append(f'| `{name}` | `{cell(type_label(document, schema))}` | {flag} | {describe_field(resolve(document, schema), resolve(document, schema).get("description") or schema.get("description"))} |')
+            flag = locale['yes'] if name in required else locale['no']
+            lines.append(f'| `{name}` | `{cell(type_label(document, schema))}` | {flag} | {describe_field(resolve(document, schema), resolve(document, schema).get("description") or schema.get("description"), locale)} |')
         lines.append('')
     else:
-        lines += [f'Schema: `{cell(type_label(document, content.get("schema", {})))}`. Veja o exemplo na requisição.', '']
+        lines += [locale['body_schema'].format(schema=cell(type_label(document, content.get('schema', {})))), '']
     return lines
 
 
-def render_request(document, method, path, item, operation):
+def render_request(document, method, path, item, operation, locale=PT):
     parameters_list = parameters(document, item, operation)
     url = request_url(document, path, parameters_list)
     headers = [] if is_public(document, operation) else [('X-API-KEY', '$MALVO_API_KEY')]
@@ -272,10 +360,10 @@ def render_request(document, method, path, item, operation):
     if 'requestBody' in operation:
         headers.append(('Content-Type', 'application/json'))
         bodies = content_examples(document, resolve(document, operation['requestBody']).get('content', {}).get('application/json', {}))
-    lines = ['### Exemplo de requisição', '']
+    lines = [f'### {locale["request_example"]}', '']
     for summary, body in bodies:
         if summary:
-            lines += [f'**{summary}**', '']
+            lines += [f'**{locale.text(summary)}**', '']
         lines += ['```bash', curl(method, url, headers, with_placeholders(body) if body is not None else None), '```', '']
     return lines
 
@@ -284,21 +372,21 @@ def response_codes(document, operation):
     return [(code, resolve(document, response)) for code, response in operation.get('responses', {}).items()]
 
 
-def render_success(document, operation):
+def render_success(document, operation, locale=PT):
     lines = []
     for code, response in response_codes(document, operation):
         if not code.startswith('2'):
             continue
-        lines += [f'### Resposta {code}', '']
+        lines += [f'### {locale["response"]} {code}', '']
         if response.get('description'):
-            lines += [absolute_links(response['description']), '']
+            lines += [absolute_links(locale.text(response['description'])), '']
         content = json_content(document, response)
         if content is None:
-            lines += ['Sem corpo de resposta.', '']
+            lines += [locale['no_body'], '']
             continue
         for summary, example in content_examples(document, content):
             if summary:
-                lines += [f'**{summary}**', '']
+                lines += [f'**{locale.text(summary)}**', '']
             lines += ['```json', pretty(example), '```', '']
     return lines
 
@@ -315,65 +403,69 @@ def error_codes(document, response):
     return found
 
 
-def render_errors(document, operation):
+def render_errors(document, operation, locale=PT):
     rows = [(code, response) for code, response in response_codes(document, operation) if not code.startswith('2')]
     if not rows:
         return []
-    lines = ['### Erros', '', '| Status | Descrição | `codeDescription` |', '|---|---|---|']
+    lines = [f'### {locale["errors"]}', '', locale['errors_header'], '|---|---|---|']
     for code, response in rows:
         codes = ', '.join(f'`{value}`' for value in error_codes(document, response))
-        lines.append(f'| `{code}` | {cell(response.get("description"))} | {codes} |')
+        lines.append(f'| `{code}` | {cell(locale.text(response.get("description")))} | {codes} |')
     return lines + ['']
 
 
-def render_operation(document, method, path, item, operation):
-    lines = [f'## {method} {path} — {operation.get("summary", operation.get("operationId", ""))}', '']
+def render_operation(document, method, path, item, operation, locale=PT):
+    lines = [f'## {method} {path} — {locale.text(operation.get("summary", operation.get("operationId", "")))}', '']
     if operation.get('deprecated'):
-        lines += ['> **Depreciada.**', '']
+        lines += [locale['deprecated'], '']
     if operation.get('description'):
-        lines += [absolute_links(operation['description']), '']
-    if is_public(document, operation):
-        lines += ['**Autenticação:** nenhuma. Esta rota não usa o header `X-API-KEY`.', '']
-    else:
-        lines += ['**Autenticação:** header `X-API-KEY` com a `apiKey` obtida em `POST /auth` (TTL de 2 horas).', '']
-    lines += render_parameters(document, parameters(document, item, operation))
+        lines += [absolute_links(locale.text(operation['description'])), '']
+    lines += [locale['auth_none'] if is_public(document, operation) else locale['auth_key'], '']
+    lines += render_parameters(document, parameters(document, item, operation), locale)
     if 'requestBody' in operation:
-        lines += render_body(document, operation)
-    lines += render_request(document, method, path, item, operation)
-    lines += render_success(document, operation)
-    lines += render_errors(document, operation)
+        lines += render_body(document, operation, locale)
+    lines += render_request(document, method, path, item, operation, locale)
+    lines += render_success(document, operation, locale)
+    lines += render_errors(document, operation, locale)
     return lines
 
 
-def render(name, document):
+def render(name, document, locale=PT):
     info = document.get('info', {})
     entries = list(iterate_operations(document))
     lines = [
-        f'# {info.get("title", name)}',
+        f'# {locale.text(info.get("title", name))}',
         '',
-        f'> Gerado a partir de `{SPEC_DIR}/{name}.json` por `scripts/generate_reference.py`. Não edite à mão.',
+        '> ' + locale['generated'].format(source=f'{SPEC_DIR}/{name}.json'),
         '',
     ]
     if info.get('description'):
-        lines += [absolute_links(info['description']), '']
+        lines += [absolute_links(locale.text(info['description'])), '']
     lines += [
-        f'- Base URL: `{BASE_URL}`',
-        '- Autenticação: troque `clientId` e `clientSecret` por uma `apiKey` em `POST /auth` e envie-a no header `X-API-KEY` (TTL de 2 horas). Faça isso só no servidor.',
-        '- Formato: JSON (`Content-Type: application/json`).',
-        '- Erros: envelope `GlobalErrorResponse` (`code`, `message`, `codeDescription`). Veja [a visão geral](../overview.md).',
+        f'- {locale["base_url"]}: `{BASE_URL}`',
+        f'- {locale["auth_summary"]}',
+        f'- {locale["format"]}',
+        f'- {locale["errors_summary"]}',
         '',
-        '## Operações',
+        f'## {locale["operations"]}',
         '',
     ]
-    lines += [f'- `{method} {path}` — {operation.get("summary", "")}' for method, path, _, operation in entries]
+    lines += [f'- `{method} {path}` — {locale.text(operation.get("summary", ""))}' for method, path, _, operation in entries]
     lines.append('')
     for method, path, item, operation in entries:
-        lines += render_operation(document, method, path, item, operation)
+        lines += render_operation(document, method, path, item, operation, locale)
     return '\n'.join(lines).rstrip('\n') + '\n'
 
 
-def render_all(root):
-    return {f'{OUTPUT_DIR}/{name}.md': render(name, document) for name, document in load_specs(root)}
+def render_all(root, locale=PT):
+    return {f'{locale.output_dir}/{name}.md': render(name, document, locale) for name, document in load_specs(root)}
+
+
+def render_english(root):
+    """English pages plus the spec strings with no translation and the catalog entries no spec uses."""
+    locale = english(root)
+    documents = render_all(root, locale)
+    return documents, locale.missing, sorted(set(locale.catalog) - locale.used)
 
 
 def section(markdown, method, path):
@@ -385,15 +477,15 @@ def has_success_example(document, operation):
     return any(code.startswith('2') and json_content(document, response) is not None for code, response in response_codes(document, operation))
 
 
-def missing_operations(root, documents):
+def missing_operations(root, documents, output_dir=OUTPUT_DIR):
     missing = []
     for name, document in load_specs(root):
-        markdown = documents.get(f'{OUTPUT_DIR}/{name}.md', '')
+        markdown = documents.get(f'{output_dir}/{name}.md', '')
         for method, path, _, operation in iterate_operations(document):
             text = section(markdown, method, path)
             complete = text is not None and '```bash\ncurl -X ' + method + ' "' in text
             if complete and has_success_example(document, operation):
-                complete = '```json\n' in text.split('### Erros')[0]
+                complete = '```json\n' in re.split(r'^### (?:Erros|Errors)$', text, flags=re.M)[0]
             if not complete:
                 missing.append(f'{method} {path}')
     return missing
@@ -492,20 +584,26 @@ def main():
     parser.add_argument('--check', action='store_true', help='Falha se os arquivos gerados estiverem desatualizados.')
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    documents = render_all(root)
-    output = root / OUTPUT_DIR
-    stale = sorted(set(path.relative_to(root).as_posix() for path in output.glob('*.md')) - set(documents))
+    english_documents, untranslated, unused = render_english(root)
+    documents = {**render_all(root), **english_documents}
+    generated = {path.relative_to(root).as_posix() for folder in (OUTPUT_DIR, EN_OUTPUT_DIR) for path in (root / folder).glob('*.md')}
+    stale = sorted(generated - set(documents))
     changed = [name for name, content in documents.items() if not (root / name).exists() or (root / name).read_text() != content]
     invalid = invalid_examples(load_specs(root))
     for error in invalid:
         print(f'Exemplo incompatível com o schema: {error}', file=sys.stderr)
+    for text in untranslated:
+        print(f'Sem tradução em {EN_CATALOG}: {text!r}', file=sys.stderr)
+    for text in unused:
+        print(f'Tradução sem uso em {EN_CATALOG}: {text!r}', file=sys.stderr)
     if arguments.check:
         for name in changed + stale:
             print(f'Desatualizado: {name}', file=sys.stderr)
-        return 1 if changed or stale or invalid else 0
-    if invalid:
+        return 1 if changed or stale or invalid or untranslated or unused else 0
+    if invalid or untranslated:
         return 1
-    output.mkdir(parents=True, exist_ok=True)
+    for folder in (OUTPUT_DIR, EN_OUTPUT_DIR):
+        (root / folder).mkdir(parents=True, exist_ok=True)
     for name in stale:
         (root / name).unlink()
     for name in changed:
