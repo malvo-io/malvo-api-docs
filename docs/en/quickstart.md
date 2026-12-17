@@ -88,7 +88,7 @@ curl "https://api.malvo.io/accounts?itemId=$ITEM_ID" -H "X-API-KEY: $MALVO_API_K
 curl "https://api.malvo.io/v2/transactions?accountId=$ACCOUNT_ID" -H "X-API-KEY: $MALVO_API_KEY"
 ```
 
-Follow `next` until it is `null`. Details for each route: [`endpoints/accounts.md`](../endpoints/accounts.md) and [`endpoints/transactions.md`](../endpoints/transactions.md) (Portuguese).
+Follow `next` until it is `null`. Details for each route: [`endpoints/accounts.md`](endpoints/accounts.md) and [`endpoints/transactions.md`](endpoints/transactions.md).
 
 ## Before going to Production
 

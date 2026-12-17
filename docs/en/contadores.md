@@ -1,6 +1,6 @@
 # Malvo Contadores: API for accounting firms
 
-The Contadores API lets an accounting firm read the data its clients released and, with API writes enabled, manage its client portfolio: register clients, invite them, request periods, export and configure. It lives on the same host: `https://api.malvo.io`. The per-route reference is in [`endpoints/contadores-v1.md`](../endpoints/contadores-v1.md) (Portuguese). The full guide is at https://docs.malvo.io/contadores/overview.
+The Contadores API lets an accounting firm read the data its clients released and, with API writes enabled, manage its client portfolio: register clients, invite them, request periods, export and configure. It lives on the same host: `https://api.malvo.io`. The per-route reference is in [`endpoints/contadores-v1.md`](endpoints/contadores-v1.md). The full guide is at https://docs.malvo.io/contadores/overview.
 
 ## Authentication
 
