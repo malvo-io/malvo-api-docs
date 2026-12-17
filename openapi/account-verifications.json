@@ -1,0 +1,991 @@
+{
+  "openapi": "3.1.0",
+  "servers": [
+    { "url": "https://api.malvo.io" }
+  ],
+  "info": {
+    "title": "Malvo — Verificação de titularidade",
+    "version": "0.1.0-draft",
+    "description": "Em breve. Disponível por solicitação; enquanto não estiver habilitado para sua aplicação, POST /account-verifications responde 403 FEATURE_NOT_ENABLED. Uso único, TTL de 30 minutos e resultado mínimo por 30 dias. Não representa autorização de pagamento. Sandbox não acessa instituições reais; catálogo real exige aplicação de produção com acesso vigente. Erros de execução não são divergência. Webhook apenas para completed, sempre assinado pelo mecanismo existente; falhas/expirações são consultadas no GET."
+  },
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/account-verifications": {
+      "post": {
+        "operationId": "createAccountVerification",
+        "summary": "Cria verificação isolada de uso único",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVerification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Nova jornada, com token dedicado e link de Connect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay durante o prazo, sem estender expiração.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_NOT_ENABLED ou aplicação indisponível. Também: `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "apiKeyMissingOrInvalid": {
+                    "summary": "Chave ausente, inválida ou vencida",
+                    "value": {
+                      "code": 403,
+                      "message": "Missing or invalid authorization token",
+                      "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                      "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                    }
+                  },
+                  "teamSuspended": {
+                    "summary": "Conta indisponível",
+                    "value": {
+                      "code": 403,
+                      "message": "Team is suspended",
+                      "codeDescription": "TEAM_SUSPENDED",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_CONFLICT ou IDEMPOTENCY_KEY_EXPIRED; não cria nova jornada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`ACCOUNT_VERIFICATION_BILLING_UNAVAILABLE`: a verificação não está disponível para a cobrança desta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 503,
+                  "message": "Verificação indisponível para a cobrança desta equipe",
+                  "codeDescription": "ACCOUNT_VERIFICATION_BILLING_UNAVAILABLE",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/account-verifications/{id}": {
+      "get": {
+        "operationId": "getAccountVerification",
+        "summary": "Lê resultado mínimo com chave de API da aplicação",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado mínimo; token e dados esperados não são retornados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Widget não pode ler resultados; feature ou aplicação indisponível. Também: `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "apiKeyMissingOrInvalid": {
+                    "summary": "Chave ausente, inválida ou vencida",
+                    "value": {
+                      "code": 403,
+                      "message": "Missing or invalid authorization token",
+                      "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                      "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                    }
+                  },
+                  "teamSuspended": {
+                    "summary": "Conta indisponível",
+                    "value": {
+                      "code": 403,
+                      "message": "Team is suspended",
+                      "codeDescription": "TEAM_SUSPENDED",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND, inclusive para outra aplicação/team.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/connect/api/account-verifications/{id}": {
+      "get": {
+        "operationId": "getVerificationConnectSession",
+        "summary": "Sessão dedicada, sem resultado bancário",
+        "security": [
+          {
+            "verificationConnect": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "id, status, expiresAt, subjectType e catálogo permitido; sem resultado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "awaiting_consent",
+                        "creating_consent",
+                        "creation_unknown",
+                        "awaiting_authorization",
+                        "reading",
+                        "completed",
+                        "failed",
+                        "expired"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "subjectType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business",
+                        ""
+                      ]
+                    },
+                    "connectors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido, expirado ou vinculado a outra verificação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Feature ou acesso indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connect/api/account-verifications/{id}/consent": {
+      "post": {
+        "operationId": "startVerificationConsent",
+        "summary": "Cria uma autorização específica, recebendo novamente o documento",
+        "security": [
+          {
+            "verificationConnect": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "connectorId",
+                  "document"
+                ],
+                "properties": {
+                  "connectorId": {
+                    "type": "integer"
+                  },
+                  "document": {
+                    "type": "string"
+                  },
+                  "representativeCpf": {
+                    "type": "string",
+                    "description": "Obrigatório para PJ; CPF do representante, usado apenas na criação do consentimento."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "URL de autorização não persistida; abrir uma vez. O estado real é confirmado pela Malvo depois do retorno do banco.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "authorizationUrl"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "authorizationUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada, instituição ou sujeito inválido/expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Autorização já reservada/criada; não foi repetida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Criação indisponível ou de resultado desconhecido; não repetir esta verificação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "account_verification.completed": {
+      "post": {
+        "parameters": [
+          {
+            "name": "Malvo-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Qualquer 2xx confirma recebimento. Consumidor deve deduplicar por eventId."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-KEY"
+      },
+      "verificationConnect": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "verification_connect JWT"
+      }
+    },
+    "schemas": {
+      "CreateVerification": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "document",
+          "bankCode",
+          "branch",
+          "account"
+        ],
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "CPF ou CNPJ esperado; preserva letras do CNPJ."
+          },
+          "bankCode": {
+            "type": "string",
+            "pattern": "^[0-9]{3}$"
+          },
+          "branch": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "maxLength": 20
+          },
+          "account": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "maxLength": 40
+          },
+          "accountDigit": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]?$"
+          },
+          "expectedName": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "example": {
+          "document": "12345678900",
+          "bankCode": "001",
+          "branch": "0001",
+          "account": "00000123",
+          "accountDigit": "4",
+          "expectedName": "Maria Exemplo"
+        }
+      },
+      "Verification": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "expiresAt",
+          "revocationStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_consent",
+              "creating_consent",
+              "creation_unknown",
+              "awaiting_authorization",
+              "reading",
+              "completed",
+              "failed",
+              "expired"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revocationStatus": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "pending",
+              "confirmed",
+              "exhausted"
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "consent_creation_unknown",
+              "provider_unavailable",
+              "read_interrupted",
+              "consent_rejected",
+              "resource_unavailable",
+              "unusable_evidence",
+              "access_revoked"
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "connectUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "connectToken": {
+            "type": "string"
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "required": [
+          "overallResult",
+          "checks",
+          "maskedHolderName"
+        ],
+        "properties": {
+          "overallResult": {
+            "type": "string",
+            "enum": [
+              "match",
+              "partial",
+              "no_match"
+            ]
+          },
+          "checks": {
+            "type": "object",
+            "required": [
+              "bank",
+              "branch",
+              "account",
+              "document",
+              "name"
+            ],
+            "properties": {
+              "bank": {
+                "$ref": "#/components/schemas/Check"
+              },
+              "branch": {
+                "$ref": "#/components/schemas/Check"
+              },
+              "account": {
+                "$ref": "#/components/schemas/Check"
+              },
+              "document": {
+                "$ref": "#/components/schemas/Check"
+              },
+              "name": {
+                "$ref": "#/components/schemas/Check"
+              }
+            }
+          },
+          "maskedHolderName": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "overallResult": "match",
+          "checks": {
+            "bank": {
+              "result": "match",
+              "reason": "equal"
+            },
+            "branch": {
+              "result": "match",
+              "reason": "equal"
+            },
+            "account": {
+              "result": "match",
+              "reason": "equal"
+            },
+            "document": {
+              "result": "match",
+              "reason": "equal"
+            },
+            "name": {
+              "result": "match",
+              "reason": "normalized_equal"
+            }
+          },
+          "maskedHolderName": "M*** E***"
+        }
+      },
+      "Check": {
+        "type": "object",
+        "required": [
+          "result",
+          "reason"
+        ],
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "match",
+              "partial",
+              "no_match"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "equal",
+              "normalized_equal",
+              "abbreviated",
+              "different",
+              "not_requested",
+              "missing_bank_data",
+              "bank_unavailable",
+              "format_ambiguous"
+            ]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "codeDescription": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador extra do erro, presente só em `API_KEY_MISSING_OR_INVALID`."
+          }
+        }
+      },
+      "CompletedEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "eventId",
+          "schemaVersion",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "const": "account_verification.completed"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id estável da verificação, também nos retries."
+          },
+          "schemaVersion": {
+            "const": 1
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "status",
+              "result"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "const": "completed"
+              },
+              "result": {
+                "$ref": "#/components/schemas/Result"
+              }
+            }
+          }
+        },
+        "example": {
+          "event": "account_verification.completed",
+          "eventId": "11111111-1111-4111-8111-111111111111",
+          "schemaVersion": 1,
+          "occurredAt": "2026-10-19T03:00:00Z",
+          "data": {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "status": "completed",
+            "result": {
+              "overallResult": "match",
+              "checks": {
+                "bank": {
+                  "result": "match",
+                  "reason": "equal"
+                },
+                "branch": {
+                  "result": "match",
+                  "reason": "equal"
+                },
+                "account": {
+                  "result": "match",
+                  "reason": "equal"
+                },
+                "document": {
+                  "result": "match",
+                  "reason": "equal"
+                },
+                "name": {
+                  "result": "match",
+                  "reason": "normalized_equal"
+                }
+              },
+              "maskedHolderName": "M*** E***"
+            }
+          }
+        }
+      },
+      "PaymentRequiredError": {
+        "type": "object",
+        "description": "Erro `402` da cobrança e dos planos de Open Finance. Os campos `invoiceUrl`, `billingUrl` e `retryAfterSeconds` vêm só em `BILLING_ACCESS_SUSPENDED`; `data` vem só em `PLAN_CONSENT_LIMIT_REACHED`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 402
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto em português para o dono da conta. Pode mudar; não compare."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "BILLING_ACCESS_SUSPENDED",
+              "PLAN_ACCEPTANCE_REQUIRED",
+              "PLAN_CONSENT_LIMIT_REACHED",
+              "CREDITS_EXHAUSTED"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "data": {
+            "type": "object",
+            "description": "Só em `PLAN_CONSENT_LIMIT_REACHED`.",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ],
+                "description": "Plano da conta. `business` aparece quando a volta ao Personal já foi pedida e o limite já vale."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Consentimentos ativos permitidos.",
+                "example": 10
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos ativos agora.",
+                "example": 10
+              }
+            }
+          },
+          "invoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Fatura vencida mais antiga, para pagar. `null` quando não há link."
+          },
+          "billingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Página de cobrança do painel."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "Igual ao cabeçalho `Retry-After`.",
+            "example": 3600
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "clientDisabled": {
+                "summary": "Aplicação desativada",
+                "value": {
+                  "code": 401,
+                  "message": "Client disabled",
+                  "codeDescription": "CLIENT_DISABLED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "clientRevoked": {
+                "summary": "Aplicação removida",
+                "value": {
+                  "code": 401,
+                  "message": "Client revoked",
+                  "codeDescription": "CLIENT_REVOKED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (API de produção suspensa)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. A API de produção e as novas conexões estão suspensas. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "`TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 360
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "code": 429,
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+            }
+          }
+        }
+      }
+    }
+  }
+}

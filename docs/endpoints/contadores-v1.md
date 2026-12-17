@@ -94,8 +94,8 @@ Clientes da aplicação. Com include=pending, as linhas seguem PendingClientRow.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
 ## POST /contadores/v1/clients — Cadastra um cliente e, se pedido, envia o convite
@@ -165,8 +165,8 @@ Cliente criado.
 |---|---|---|
 | `400` | Corpo inválido ou campo desconhecido (VALIDATION_ERROR). Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
 | `409` | CNPJ já cadastrado no escritório (CLIENT_CNPJ_UNAVAILABLE, sem id), limite de empresas do teste (ACCOUNTING_TRIAL_COMPANY_LIMIT_REACHED) ou pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | O e-mail do contato teve bounce ou reclamação de spam (CONTACT_EMAIL_UNDELIVERABLE), ou a Idempotency-Key já foi usada com outro corpo (IDEMPOTENCY_KEY_REUSED). | `string` |
 | `429` | Limite de clientes novos (CLIENT_CREATE_RATE_LIMITED) ou de convites (INVITE_RATE_LIMITED). | `string` |
@@ -233,8 +233,8 @@ Página de lançamentos.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -282,8 +282,8 @@ Contas visíveis e seus saldos.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -342,8 +342,8 @@ Documentos fiscais.
 | `503` | Fonte fiscal indisponível (FISCAL_UNAVAILABLE). | `string` |
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -389,8 +389,8 @@ Faturas com compras visíveis.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -455,8 +455,8 @@ Investimentos visíveis.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -522,8 +522,8 @@ Contratos visíveis.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -589,8 +589,8 @@ Dados cadastrais visíveis.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -645,8 +645,8 @@ Exportações.
 |---|---|---|
 | `400` | Parâmetro inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora da lista da app, arquivado, revogado, sem vínculo V2 ou com política em revisão. Todos dão a mesma resposta (CLIENT_NOT_FOUND). | `string` |
 
@@ -725,7 +725,8 @@ Exportações na fila.
 |---|---|---|
 | `400` | Corpo inválido ou com campo desconhecido, sem clientes, cliente repetido, mais de 50, accountIds com mais de um cliente, período inválido ou maior que 24 meses, formato inválido, TXT sem modelo, templateId e format juntos (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). Basta um cliente assim para recusar o pedido inteiro. Modelo inexistente (TEMPLATE_NOT_FOUND). Conta que não é do cliente, de outra aplicação ou oculta pelo cliente: a mesma resposta (ACCOUNT_NOT_FOUND). | `string` |
 | `409` | Período ainda não liberado pelo cliente, ou cliente sem conta compartilhada (PERIOD_NOT_RELEASED); pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -769,7 +770,7 @@ Evento enfileirado.
 |---|---|---|
 | `400` | Corpo inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). App não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN). | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). App não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Token de Produção (NOT_FOUND: a rota não existe fora do Teste). Cliente revogado 5a0d0000-0000-4000-8000-000000000404, desconhecido ou real (CLIENT_NOT_FOUND). | `string` |
 | `409` | Cliente fictício sem período liberado (NO_RELEASED_PERIOD). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
@@ -822,7 +823,8 @@ Cliente.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde. | `string` |
 
 ## PATCH /contadores/v1/clients/{id} — Edita nome, contato, e-mail e telefone do cliente
@@ -890,10 +892,11 @@ Cliente depois da edição.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `400` | Corpo inválido, vazio, com campo desconhecido (como cnpj) ou dado inválido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde. Um cliente arquivado também dá 404: restaure antes de editar. | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
 | `429` | Limite de escritas na carteira (CLIENT_UPDATE_RATE_LIMITED): 30 por cliente e 1000 por escritório por dia (meia-noite de São Paulo); no PATCH, também 3 trocas de e-mail do contato por cliente por dia. | `string` |
 
@@ -942,7 +945,8 @@ Convite enviado.
 |---|---|---|
 | `400` | Corpo com campos (VALIDATION_ERROR) ou Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde. | `string` |
 | `409` | O cliente já tem conta (CLIENT_ALREADY_LINKED), o e-mail do contato mudou há menos de 24 h (CONTACT_EMAIL_RECENTLY_CHANGED) ou pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | O e-mail do contato teve bounce ou reclamação de spam (CONTACT_EMAIL_UNDELIVERABLE), ou a Idempotency-Key já foi usada com outro corpo (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -978,7 +982,8 @@ Sem corpo de resposta.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde. | `string` |
 
 ## POST /contadores/v1/clients/{id}/period-requests — Pede ao cliente a liberação de um período
@@ -1040,7 +1045,8 @@ Pedido criado, PENDING.
 |---|---|---|
 | `400` | Data inválida, fim antes do início, período acima de 366 dias, motivo com link ou fora do formato, ou campo desconhecido (VALIDATION_ERROR). Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, ainda sem conta, arquivado, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND), como nas leituras. | `string` |
 | `409` | O cliente pausou o acesso (ACCESS_PAUSED), ainda não configurou o acesso (ACCESS_NOT_CONFIGURED), já há pedido pendente no período (PERIOD_REQUEST_PENDING) ou pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A Idempotency-Key já foi usada com outro corpo (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -1094,7 +1100,8 @@ Pedidos.
 |---|---|---|
 | `400` | status inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, ainda sem conta, arquivado, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND), como nas leituras. | `string` |
 
 ## GET /contadores/v1/period-requests — Pedidos de período de toda a carteira da aplicação
@@ -1144,7 +1151,8 @@ Pedidos.
 |---|---|---|
 | `400` | status inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 
 ## GET /contadores/v1/clients/{id}/releases — Períodos liberados do cliente
 
@@ -1188,7 +1196,8 @@ Liberações.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, ainda sem conta, arquivado, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND), como nas leituras. | `string` |
 
 ## POST /contadores/v1/clients/{id}/archive — Arquiva o cliente
@@ -1240,10 +1249,11 @@ Cliente depois da mudança; archivedAt preenchido quando arquivado.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `400` | Corpo com campos (VALIDATION_ERROR) ou Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde. | `string` |
 | `409` | O cliente já está arquivado (CLIENT_ALREADY_ARCHIVED) ou pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
 | `429` | Limite de escritas na carteira (CLIENT_UPDATE_RATE_LIMITED): 30 por cliente e 1000 por escritório por dia (meia-noite de São Paulo); no PATCH, também 3 trocas de e-mail do contato por cliente por dia. | `string` |
 
@@ -1296,10 +1306,11 @@ Cliente depois da mudança; archivedAt preenchido quando arquivado.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `400` | Corpo com campos (VALIDATION_ERROR) ou Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, revogado, legado do portal V1 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). A escrita esconde o que a leitura esconde. | `string` |
 | `409` | O cliente não está arquivado (CLIENT_NOT_ARCHIVED) ou pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
 | `429` | Limite de escritas na carteira (CLIENT_UPDATE_RATE_LIMITED): 30 por cliente e 1000 por escritório por dia (meia-noite de São Paulo); no PATCH, também 3 trocas de e-mail do contato por cliente por dia. | `string` |
 
@@ -1348,8 +1359,8 @@ A exportação.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada, mesmo com a apiKey dentro do prazo (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID): gere outra em POST /auth e repita. Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Exportação inexistente, de outro escritório, de um cliente que a leitura esconde (fora do alcance, arquivado, revogado, legado, em revisão) ou de uma política ou período que o cliente já mudou: a mesma resposta para todos (EXPORT_NOT_FOUND). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
@@ -1383,7 +1394,8 @@ Sem corpo de resposta.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Exportação inexistente, de outro escritório, de um cliente que a leitura esconde (fora do alcance, arquivado, revogado, legado, em revisão) ou de uma política ou período que o cliente já mudou: a mesma resposta para todos (EXPORT_NOT_FOUND). | `string` |
 | `409` | Ainda gerando (EXPORT_NOT_READY), falhou (EXPORT_FAILED: crie outra) ou criada na tela (EXPORT_NOT_DOWNLOADABLE). | `string` |
 | `410` | O arquivo expirou (EXPORT_EXPIRED): crie outra exportação. | `string` |
@@ -1454,8 +1466,8 @@ OK.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
 ## POST /contadores/v1/export-templates — Cria um modelo de exportação
@@ -1539,8 +1551,8 @@ Criado.
 |---|---|---|
 | `400` | Falta name, format ou fields, coluna fora do catálogo ou opções inválidas. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
 | `429` | Limite no Postgres (CONFIG_RATE_LIMITED): 300 escritas de modelo e de-para por escritório por dia (meia-noite de São Paulo). Também o limite por aplicação de 300 requisições por minuto (TOO_MANY_REQUESTS). | `string` |
@@ -1627,8 +1639,8 @@ OK.
 |---|---|---|
 | `400` | Corpo vazio ou modelo resultante inválido. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Modelo inexistente, de outro escritório ou arquivado (TEMPLATE_NOT_FOUND). | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -1667,8 +1679,8 @@ Sem corpo de resposta.
 |---|---|---|
 | `400` | Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Modelo inexistente, de outro escritório ou arquivado (TEMPLATE_NOT_FOUND). | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -1723,8 +1735,8 @@ OK.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
@@ -1808,8 +1820,8 @@ OK.
 |---|---|---|
 | `400` | Falta bankAccounts ou categories; clientId diferente do caminho; conta ou categoria desconhecida, oculta pelo cliente ou código inválido: a mesma resposta para todos. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). A aplicação não tem acesso a todos os clientes e o corpo muda o fallback do escritório (MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). A aplicação não tem acesso a todos os clientes e o corpo muda o fallback do escritório (MAPPING_FALLBACK_REQUIRES_ALL_CLIENTS). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -1854,8 +1866,8 @@ OK.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
@@ -1906,8 +1918,8 @@ OK.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
 ## POST /contadores/v1/export-schedules — Cria uma agenda de exportação
@@ -1986,8 +1998,8 @@ Criado.
 |---|---|---|
 | `400` | Falta clientId ou cadence, templateId e format juntos, TXT sem modelo, dia fora da cadência. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). Modelo inexistente (TEMPLATE_NOT_FOUND). Conta que não é do cliente ou oculta: a mesma resposta (ACCOUNT_NOT_FOUND). | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -2070,8 +2082,8 @@ OK.
 |---|---|---|
 | `400` | Corpo vazio, clientId, templateId e format juntos, TXT sem modelo, dia fora da cadência. Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Agenda inexistente, de outro escritório, criada por uma pessoa no portal ou por outra aplicação, ou de um cliente que a leitura esconde: a mesma resposta para todos (SCHEDULE_NOT_FOUND). Modelo inexistente (TEMPLATE_NOT_FOUND). Conta que não é do cliente ou oculta (ACCOUNT_NOT_FOUND). | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -2110,8 +2122,8 @@ Sem corpo de resposta.
 |---|---|---|
 | `400` | Corpo inválido ou com campo desconhecido (VALIDATION_ERROR); Idempotency-Key ausente (IDEMPOTENCY_KEY_REQUIRED). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Plano Contadores em modo somente leitura (ACCOUNTING_BILLING_READ_ONLY): as leituras seguem; as alterações voltam depois de regularizar o pagamento. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | Falta o escopo da rota na aplicação (PERMISSION_REQUIRED). Também: apiKey inválida (API_KEY_MISSING_OR_INVALID), app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Agenda inexistente, de outro escritório, criada por uma pessoa no portal ou por outra aplicação, ou de um cliente que a leitura esconde: a mesma resposta para todos (SCHEDULE_NOT_FOUND). | `string` |
 | `409` | Pedido com a mesma chave em andamento (IDEMPOTENCY_KEY_IN_PROGRESS). | `string` |
 | `422` | A mesma Idempotency-Key com outro pedido (IDEMPOTENCY_KEY_REUSED). | `string` |
@@ -2169,8 +2181,8 @@ OK.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `503` | Radar indisponível e sem verificação guardada (FISCAL_UNAVAILABLE). | `string` |
@@ -2223,8 +2235,8 @@ OK.
 |---|---|---|
 | `400` | month ausente ou fora de AAAA-MM (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `404` | Cliente inexistente, de outro escritório, fora do alcance da aplicação, arquivado, revogado, legado do portal V1, sem vínculo V2 ou com política em revisão: a mesma resposta para todos (CLIENT_NOT_FOUND). | `string` |
 | `429` | Limite de resumos (FISCAL_RATE_LIMITED): 1000 por escritório por dia. Também o limite por aplicação de 300 requisições por minuto (TOO_MANY_REQUESTS). | `string` |
 | `503` | Radar indisponível (FISCAL_UNAVAILABLE). | `string` |
@@ -2283,8 +2295,8 @@ OK.
 |---|---|---|
 | `400` | Filtro, limite ou cursor inválido, ou from depois de to (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
 ## GET /contadores/v1/notifications — Notificações do escritório
@@ -2334,8 +2346,8 @@ OK.
 |---|---|---|
 | `400` | severity, group, unread ou limit inválido (VALIDATION_ERROR). | `string` |
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 
 ## GET /contadores/v1/plan — Plano do escritório
@@ -2371,7 +2383,7 @@ OK.
 | Status | Descrição | `codeDescription` |
 |---|---|---|
 | `401` | App desativada ou apagada, ou chave revogada ou expirada (CLIENT_DISABLED, CLIENT_REVOKED, CLIENT_KEY_REVOKED). | `string` |
-| `402` | Plano Contadores bloqueado (ACCOUNTING_BILLING_BLOCKED). | `string` |
-| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). | `string` |
+| `402` | Plano Contadores bloqueado por falta de pagamento (ACCOUNTING_BILLING_BLOCKED): regularize a cobrança no painel da Malvo. Novo plano ainda não aceito (PLAN_ACCEPTANCE_REQUIRED): um proprietário ou administrador aceita no painel da Malvo e o acesso volta na hora. Só em produção. | `string` |
+| `403` | apiKey ausente, inválida ou expirada (API_KEY_MISSING_OR_INVALID). Também: app não é do produto CONTADORES (APPLICATION_PRODUCT_FORBIDDEN), Contadores não habilitado (CONTADORES_NOT_ENABLED) ou conta encerrada (ACCOUNT_CLOSED). Aplicação de produção aguardando a aprovação da Malvo (CONTADORES_APPLICATION_PENDING_APPROVAL). Conta indisponível (TEAM_SUSPENDED): fale com o suporte da Malvo e não repita a chamada. | `string` |
 | `429` | Limite por aplicação: 300 requisições por minuto (TOO_MANY_REQUESTS). Cabeçalhos RateLimit-Limit, RateLimit-Reset e Retry-After. | `string` |
 | `503` | Plano indisponível no momento (PLAN_UNAVAILABLE). | `string` |

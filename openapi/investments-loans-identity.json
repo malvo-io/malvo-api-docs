@@ -59,7 +59,7 @@
             "in": "query",
             "required": false,
             "description": "Tamanho da página. Padrão 500.",
-            "schema": { "type": "integer", "default": 500 }
+            "schema": { "type": "integer", "default": 20 }
           },
           {
             "name": "page",
@@ -96,7 +96,7 @@
                     {
                       "id": "f77eccf4-7714-498e-92a9-1bebe70335d9",
                       "code": "12.345.678/0001-00",
-                      "name": "Bahia AM Advisory FIC de FIM",
+                      "name": "Fundo Exemplo FIC de FIM",
                       "balance": 1359.39,
                       "currencyCode": "BRL",
                       "type": "MUTUAL_FUND",
@@ -121,7 +121,7 @@
                     {
                       "id": "2a96b873-53bb-4d16-a3d8-385a57e78d7e",
                       "number": null,
-                      "name": "CDB1194KL0Z - BANCO MAXIMA S/A",
+                      "name": "CDB1194KL0Z - BANCO EXEMPLO S.A.",
                       "balance": 2000,
                       "currencyCode": "BRL",
                       "type": "FIXED_INCOME",
@@ -140,7 +140,7 @@
                       "amountWithdrawal": 2000,
                       "amountOriginal": 1000,
                       "issuer": "Banco Exemplo S.A.",
-                      "issuerCNPJ": "08.050.608/0001-33",
+                      "issuerCNPJ": "11.222.333/0001-82",
                       "issueDate": "2020-07-19T18:27:41.802Z",
                       "purchaseDate": "2020-07-15T10:00:00.000Z",
                       "status": "ACTIVE"
@@ -182,17 +182,7 @@
             }
           },
           "403": {
-            "description": "Chave de API ausente ou inválida.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
-                "example": {
-                  "code": 403,
-                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
-                  "message": "Missing or invalid authorization token"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Erro interno.",
@@ -202,6 +192,25 @@
                 "example": { "code": 500, "codeDescription": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error" }
               }
             }
+          },
+          "409": {
+            "description": "ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemConsentTerminatedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -230,7 +239,7 @@
                 "example": {
                   "id": "2a96b873-53bb-4d16-a3d8-385a57e78d7e",
                   "number": null,
-                  "name": "CDB1194KL0Z - BANCO MAXIMA S/A",
+                  "name": "CDB1194KL0Z - BANCO EXEMPLO S.A.",
                   "balance": 2000,
                   "currencyCode": "BRL",
                   "type": "FIXED_INCOME",
@@ -249,7 +258,7 @@
                   "amountWithdrawal": 2000,
                   "amountOriginal": 1000,
                   "issuer": "Banco Exemplo S.A.",
-                  "issuerCNPJ": "08.050.608/0001-33",
+                  "issuerCNPJ": "11.222.333/0001-82",
                   "issueDate": "2020-07-19T18:27:41.802Z",
                   "purchaseDate": "2020-07-15T10:00:00.000Z",
                   "status": "ACTIVE"
@@ -267,17 +276,7 @@
             }
           },
           "403": {
-            "description": "Chave de API ausente ou inválida.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
-                "example": {
-                  "code": 403,
-                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
-                  "message": "Missing or invalid authorization token"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Erro interno.",
@@ -287,6 +286,15 @@
                 "example": { "code": 500, "codeDescription": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error" }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -310,7 +318,7 @@
             "in": "query",
             "required": false,
             "description": "Tamanho da página. Padrão 500.",
-            "schema": { "type": "integer", "default": 500 }
+            "schema": { "type": "integer", "default": 20 }
           },
           {
             "name": "page",
@@ -380,17 +388,7 @@
             }
           },
           "403": {
-            "description": "Chave de API ausente ou inválida.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
-                "example": {
-                  "code": 403,
-                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
-                  "message": "Missing or invalid authorization token"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Erro interno.",
@@ -400,6 +398,15 @@
                 "example": { "code": 500, "codeDescription": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error" }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -450,7 +457,6 @@
                       "ipocCode": "92792126019929279212650822221989319252576",
                       "productName": "Crédito Pessoal Consignado",
                       "type": "CREDITO_PESSOAL_COM_CONSIGNACAO",
-                      "kind": "LOAN",
                       "date": "2023-07-20T00:00:00",
                       "contractDate": "2022-08-01T00:00:00",
                       "disbursementDates": ["2018-01-15T00:00:00"],
@@ -464,7 +470,7 @@
                       "CET": 0.29,
                       "amortizationScheduled": "SAC",
                       "amortizationScheduledAdditionalInfo": "",
-                      "cnpjConsignee": "60.500.998/0001-35",
+                      "cnpjConsignee": "11.444.777/0001-62",
                       "interestRates": [
                         {
                           "taxType": "EFETIVA",
@@ -538,7 +544,8 @@
                             }
                           }
                         ]
-                      }
+                      },
+                      "kind": "LOAN"
                     }
                   ]
                 }
@@ -555,17 +562,7 @@
             }
           },
           "403": {
-            "description": "Chave de API ausente ou inválida.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
-                "example": {
-                  "code": 403,
-                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
-                  "message": "Missing or invalid authorization token"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Erro interno.",
@@ -575,6 +572,25 @@
                 "example": { "code": 500, "codeDescription": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error" }
               }
             }
+          },
+          "409": {
+            "description": "ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemConsentTerminatedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -624,7 +640,7 @@
                       "CET": 0.29,
                       "amortizationScheduled": "SAC",
                       "amortizationScheduledAdditionalInfo": "",
-                      "cnpjConsignee": "60.500.998/0001-35",
+                      "cnpjConsignee": "11.444.777/0001-62",
                       "interestRates": [
                         {
                           "taxType": "EFETIVA",
@@ -724,7 +740,7 @@
                       "CET": 0.29,
                       "amortizationScheduled": "SAC",
                       "amortizationScheduledAdditionalInfo": "",
-                      "cnpjConsignee": "60.500.998/0001-35",
+                      "cnpjConsignee": "11.444.777/0001-62",
                       "interestRates": [
                         {
                           "taxType": "EFETIVA",
@@ -815,17 +831,7 @@
             }
           },
           "403": {
-            "description": "Chave de API ausente ou inválida.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
-                "example": {
-                  "code": 403,
-                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
-                  "message": "Missing or invalid authorization token"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Erro interno.",
@@ -835,6 +841,15 @@
                 "example": { "code": 500, "codeDescription": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error" }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -862,11 +877,10 @@
                 "schema": { "$ref": "#/components/schemas/IdentityResponse" },
                 "example": {
                   "id": "42888436-62f5-49d2-8cf9-e312c7939509",
-                  "itemId": "a0922d6f-2007-4169-a181-b961500608db",
                   "fullName": "Francisco Sousa",
                   "companyName": "Empresa Exemplo Ltda",
                   "document": "076.630.975-49",
-                  "taxNumber": "38.512.121/0001-96",
+                  "taxNumber": "22.333.444/0001-82",
                   "documentType": "CPF",
                   "jobTitle": "Comercial",
                   "birthDate": "1991-05-01T00:00:00.000Z",
@@ -895,7 +909,8 @@
                     { "type": "Spouse", "name": "Laura Garcia" }
                   ],
                   "createdAt": "2020-09-30T14:38:12.724Z",
-                  "updatedAt": "2020-09-30T14:38:12.724Z"
+                  "updatedAt": "2020-09-30T14:38:12.724Z",
+                  "itemId": "a8f4f3e1-7b2c-4d4e-8f9a-0b1c2d3e4f5a"
                 }
               }
             }
@@ -919,17 +934,7 @@
             }
           },
           "403": {
-            "description": "Chave de API ausente ou inválida.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
-                "example": {
-                  "code": 403,
-                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
-                  "message": "Missing or invalid authorization token"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Erro interno.",
@@ -939,6 +944,25 @@
                 "example": { "code": 500, "codeDescription": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error" }
               }
             }
+          },
+          "409": {
+            "description": "ITEM_CONSENT_TERMINATED: leitura com escopo em Item/conta cuja autorização terminou. Reconecte o mesmo Item. Listagens sem itemId omitem fontes sem autorização.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemConsentTerminatedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -966,11 +990,10 @@
                 "schema": { "$ref": "#/components/schemas/IdentityResponse" },
                 "example": {
                   "id": "42888436-62f5-49d2-8cf9-e312c7939509",
-                  "itemId": "a0922d6f-2007-4169-a181-b961500608db",
                   "fullName": "Francisco Sousa",
                   "companyName": "Empresa Exemplo Ltda",
                   "document": "076.630.975-49",
-                  "taxNumber": "38.512.121/0001-96",
+                  "taxNumber": "22.333.444/0001-82",
                   "documentType": "CPF",
                   "jobTitle": "Comercial",
                   "birthDate": "1991-05-01T00:00:00.000Z",
@@ -999,7 +1022,8 @@
                     { "type": "Spouse", "name": "Laura Garcia" }
                   ],
                   "createdAt": "2020-09-30T14:38:12.724Z",
-                  "updatedAt": "2020-09-30T14:38:12.724Z"
+                  "updatedAt": "2020-09-30T14:38:12.724Z",
+                  "itemId": "a8f4f3e1-7b2c-4d4e-8f9a-0b1c2d3e4f5a"
                 }
               }
             }
@@ -1023,17 +1047,7 @@
             }
           },
           "403": {
-            "description": "Chave de API ausente ou inválida.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GlobalErrorResponse" },
-                "example": {
-                  "code": 403,
-                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
-                  "message": "Missing or invalid authorization token"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Erro interno.",
@@ -1043,6 +1057,15 @@
                 "example": { "code": 500, "codeDescription": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error" }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -1077,7 +1100,15 @@
           "code": { "type": "integer", "description": "Espelha o código de status HTTP." },
           "message": { "type": "string", "description": "Mensagem legível por humanos." },
           "codeDescription": { "type": "string", "description": "Código distintivo legível por máquina, ex.: `INVESTMENT_NOT_FOUND`." },
-          "data": { "type": "object", "description": "Dados adicionais relacionados ao erro, quando houver.", "additionalProperties": true }
+          "data": { "type": "object", "description": "Dados adicionais relacionados ao erro, quando houver.", "additionalProperties": true },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador extra do erro, presente só em `API_KEY_MISSING_OR_INVALID`."
+          }
         }
       },
       "Investment": {
@@ -1255,37 +1286,94 @@
         "type": "object",
         "description": "Taxa de juros da operação. Valores PT do OFB são passados adiante sem coerção.",
         "properties": {
-          "taxType": { "type": "string", "description": "Enum `NOMINAL`/`EFFECTIVE`; exemplo OFB `EFETIVA`." },
-          "interestRateType": { "type": "string", "description": "Enum `SIMPLE`/`COMPOUND`; exemplo OFB `SIMPLES`." },
-          "taxPeriodicity": { "type": "string", "description": "Enum `MONTHLY`/`YEARLY`; exemplo OFB `AA`." },
-          "calculation": { "type": "string", "description": "Ex.: `21/252`." },
-          "referentialRateIndexerType": { "type": "string", "description": "Enum OFB, ex.: `PRE_FIXADO`." },
-          "referentialRateIndexerSubType": { "type": "string", "description": "Ex.: `TJLP`." },
-          "referentialRateIndexerAdditionalInfo": { "type": "string" },
-          "preFixedRate": { "type": "number", "description": "1 = 100%." },
-          "postFixedRate": { "type": "number", "description": "1 = 100%." },
-          "additionalInfo": { "type": "string" }
+          "taxType": { "type": [
+            "string",
+            "null"
+          ], "description": "Enum `NOMINAL`/`EFFECTIVE`; exemplo OFB `EFETIVA`." },
+          "interestRateType": { "type": [
+            "string",
+            "null"
+          ], "description": "Enum `SIMPLE`/`COMPOUND`; exemplo OFB `SIMPLES`." },
+          "taxPeriodicity": { "type": [
+            "string",
+            "null"
+          ], "description": "Enum `MONTHLY`/`YEARLY`; exemplo OFB `AA`." },
+          "calculation": { "type": [
+            "string",
+            "null"
+          ], "description": "Ex.: `21/252`." },
+          "referentialRateIndexerType": { "type": [
+            "string",
+            "null"
+          ], "description": "Enum OFB, ex.: `PRE_FIXADO`." },
+          "referentialRateIndexerSubType": { "type": [
+            "string",
+            "null"
+          ], "description": "Ex.: `TJLP`." },
+          "referentialRateIndexerAdditionalInfo": { "type": [
+            "string",
+            "null"
+          ] },
+          "preFixedRate": { "type": [
+            "number",
+            "null"
+          ], "description": "1 = 100%." },
+          "postFixedRate": { "type": [
+            "number",
+            "null"
+          ], "description": "1 = 100%." },
+          "additionalInfo": { "type": [
+            "string",
+            "null"
+          ] }
         }
       },
       "LoanContractedFee": {
         "type": "object",
         "description": "Tarifa contratada da operação.",
         "properties": {
-          "name": { "type": "string" },
-          "code": { "type": "string" },
-          "chargeType": { "type": "string", "description": "Enum `UNIQUE`/`BY_INSTALLMENT`; exemplo OFB `UNICA`." },
-          "charge": { "type": "string", "description": "Enum `MINIMUM`/`MAXIMUM`/`FIXED`/`PERCENTAGE`; exemplo OFB `MINIMO`." },
-          "amount": { "type": "number" },
-          "rate": { "type": "number" }
+          "name": { "type": [
+            "string",
+            "null"
+          ] },
+          "code": { "type": [
+            "string",
+            "null"
+          ] },
+          "chargeType": { "type": [
+            "string",
+            "null"
+          ], "description": "Enum `UNIQUE`/`BY_INSTALLMENT`; exemplo OFB `UNICA`." },
+          "charge": { "type": [
+            "string",
+            "null"
+          ], "description": "Enum `MINIMUM`/`MAXIMUM`/`FIXED`/`PERCENTAGE`; exemplo OFB `MINIMO`." },
+          "amount": { "type": [
+            "number",
+            "null"
+          ] },
+          "rate": { "type": [
+            "number",
+            "null"
+          ] }
         }
       },
       "LoanContractedFinanceCharge": {
         "type": "object",
         "description": "Encargo financeiro contratado. Exemplos podem mostrar `chargeAdditionalInfo`/`chargeRate` — aceite ambos; os nomes canônicos do schema são `additionalInfo`/`rate`.",
         "properties": {
-          "type": { "type": "string", "description": "OFB `EnumContractFinanceChargeType`, ex.: `JUROS_REMUNERATORIOS_POR_ATRASO`." },
-          "additionalInfo": { "type": "string" },
-          "rate": { "type": "number" },
+          "type": { "type": [
+            "string",
+            "null"
+          ], "description": "OFB `EnumContractFinanceChargeType`, ex.: `JUROS_REMUNERATORIOS_POR_ATRASO`." },
+          "additionalInfo": { "type": [
+            "string",
+            "null"
+          ] },
+          "rate": { "type": [
+            "number",
+            "null"
+          ] },
           "chargeAdditionalInfo": { "type": "string", "description": "Alias de `additionalInfo` (formato de exemplo OFB)." },
           "chargeRate": { "type": "number", "description": "Alias de `rate` (formato de exemplo OFB)." }
         }
@@ -1294,10 +1382,22 @@
         "type": "object",
         "description": "Garantia da operação.",
         "properties": {
-          "currencyCode": { "type": "string" },
-          "type": { "type": "string", "description": "OFB `EnumWarrantyType`." },
-          "subtype": { "type": "string", "description": "OFB `EnumWarrantySubType`." },
-          "amount": { "type": "number" }
+          "currencyCode": { "type": [
+            "string",
+            "null"
+          ] },
+          "type": { "type": [
+            "string",
+            "null"
+          ], "description": "OFB `EnumWarrantyType`." },
+          "subtype": { "type": [
+            "string",
+            "null"
+          ], "description": "OFB `EnumWarrantySubType`." },
+          "amount": { "type": [
+            "number",
+            "null"
+          ] }
         }
       },
       "LoanInstallments": {
@@ -1305,12 +1405,27 @@
         "description": "Resumo das parcelas da operação. `typeNumberOfInstallments` e `typeContractRemaining` estão em transição do português do Open Finance Brasil para o inglês: toda gravação nova ou atualizada traz o valor em inglês, e registros gravados antes podem trazer o valor em português até a próxima atualização normal da operação, sem conversão em massa. O português está descontinuado, sem data de retirada definida. Aceite os dois vocabulários na leitura e compare pelo equivalente em inglês (`MES` = `MONTH`). A duração não é convertida: dias continuam dias e meses continuam meses.",
         "properties": {
           "typeNumberOfInstallments": { "type": "string", "enum": ["DAY", "WEEK", "MONTH", "YEAR", "WITHOUT_TOTAL_PERIOD", "DIA", "SEMANA", "MES", "ANO", "SEM_PRAZO_TOTAL"], "description": "Unidade do prazo total. Valor canônico, usado em toda gravação nova ou atualizada: `DAY`, `WEEK`, `MONTH`, `YEAR` ou `WITHOUT_TOTAL_PERIOD`. Legado descontinuado, presente em registros gravados antes da transição: `DIA`, `SEMANA`, `MES`, `ANO` ou `SEM_PRAZO_TOTAL`. Valor fora dessas listas é omitido." },
-          "totalNumberOfInstallments": { "type": "number" },
+          "totalNumberOfInstallments": { "type": [
+            "number",
+            "null"
+          ] },
           "typeContractRemaining": { "type": "string", "enum": ["DAY", "WEEK", "MONTH", "YEAR", "WITHOUT_REMAINING_PERIOD", "WITHOUT_TOTAL_PERIOD", "DIA", "SEMANA", "MES", "ANO", "SEM_PRAZO_REMANESCENTE"], "description": "Unidade do prazo remanescente. Valor canônico, usado em toda gravação nova ou atualizada: `DAY`, `WEEK`, `MONTH`, `YEAR`, `WITHOUT_REMAINING_PERIOD` ou `WITHOUT_TOTAL_PERIOD` (mantido por compatibilidade). Legado descontinuado, presente em registros gravados antes da transição: `DIA`, `SEMANA`, `MES`, `ANO` ou `SEM_PRAZO_REMANESCENTE`. Valor fora dessas listas é omitido." },
-          "contractRemainingNumber": { "type": "number" },
-          "paidInstallments": { "type": "number" },
-          "dueInstallments": { "type": "number" },
-          "pastDueInstallments": { "type": "number" },
+          "contractRemainingNumber": { "type": [
+            "number",
+            "null"
+          ] },
+          "paidInstallments": { "type": [
+            "number",
+            "null"
+          ] },
+          "dueInstallments": { "type": [
+            "number",
+            "null"
+          ] },
+          "pastDueInstallments": { "type": [
+            "number",
+            "null"
+          ] },
           "balloonPayments": {
             "type": "array",
             "items": {
@@ -1333,7 +1448,10 @@
         "type": ["object", "null"],
         "description": "Pagamentos realizados na operação.",
         "properties": {
-          "contractOutstandingBalance": { "type": "number", "description": "Valor necessário para quitar a dívida." },
+          "contractOutstandingBalance": { "type": [
+            "number",
+            "null"
+          ], "description": "Valor necessário para quitar a dívida." },
           "releases": {
             "type": "array",
             "items": {
@@ -1490,6 +1608,271 @@
           "type": { "type": "string", "enum": ["Mother", "Father", "Spouse"] },
           "name": { "type": "string" },
           "document": { "type": "string" }
+        }
+      },
+      "ItemConsentTerminatedError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "codeDescription",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "const": 409
+          },
+          "message": {
+            "type": "string"
+          },
+          "codeDescription": {
+            "const": "ITEM_CONSENT_TERMINATED"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "itemId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "accountId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "enum": [
+                  "CONSENT_REVOKED",
+                  "CONSENT_NOT_GRANTED",
+                  "CONSENT_EXPIRED",
+                  "RECONSENT_REQUIRED"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequiredError": {
+        "type": "object",
+        "description": "Erro `402` da cobrança e dos planos de Open Finance. Os campos `invoiceUrl`, `billingUrl` e `retryAfterSeconds` vêm só em `BILLING_ACCESS_SUSPENDED`; `data` vem só em `PLAN_CONSENT_LIMIT_REACHED`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 402
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto em português para o dono da conta. Pode mudar; não compare."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "BILLING_ACCESS_SUSPENDED",
+              "PLAN_ACCEPTANCE_REQUIRED",
+              "PLAN_CONSENT_LIMIT_REACHED",
+              "CREDITS_EXHAUSTED"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "data": {
+            "type": "object",
+            "description": "Só em `PLAN_CONSENT_LIMIT_REACHED`.",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ],
+                "description": "Plano da conta. `business` aparece quando a volta ao Personal já foi pedida e o limite já vale."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Consentimentos ativos permitidos.",
+                "example": 10
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos ativos agora.",
+                "example": 10
+              }
+            }
+          },
+          "invoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Fatura vencida mais antiga, para pagar. `null` quando não há link."
+          },
+          "billingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Página de cobrança do painel."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "Igual ao cabeçalho `Retry-After`.",
+            "example": 3600
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "clientDisabled": {
+                "summary": "Aplicação desativada",
+                "value": {
+                  "code": 401,
+                  "message": "Client disabled",
+                  "codeDescription": "CLIENT_DISABLED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "clientRevoked": {
+                "summary": "Aplicação removida",
+                "value": {
+                  "code": 401,
+                  "message": "Client revoked",
+                  "codeDescription": "CLIENT_REVOKED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "examples": {
+              "apiKeyMissingOrInvalid": {
+                "summary": "Chave ausente, inválida ou vencida",
+                "value": {
+                  "code": 403,
+                  "message": "Missing or invalid authorization token",
+                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                }
+              },
+              "teamSuspended": {
+                "summary": "Conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Team is suspended",
+                  "codeDescription": "TEAM_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (API de produção suspensa)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. A API de produção e as novas conexões estão suspensas. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "`TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 360
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlobalErrorResponse"
+            },
+            "example": {
+              "code": 429,
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+            }
+          }
         }
       }
     }

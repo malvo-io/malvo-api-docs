@@ -68,8 +68,8 @@ def success_example(documents, name, path, method):
 
 
 class GeneratedReferenceTests(unittest.TestCase):
-    def test_specs_declare_87_operations(self):
-        self.assertEqual(len(module.operations(ROOT)), 87)
+    def test_specs_declare_98_operations(self):
+        self.assertEqual(len(module.operations(ROOT)), 98)
 
     def test_committed_files_match_the_generator(self):
         self.assertEqual(committed_documents(), module.render_all(ROOT))
@@ -109,7 +109,7 @@ class ExampleSchemaTests(unittest.TestCase):
         self.assertEqual(module.invalid_examples(module.load_specs(ROOT)), [])
 
     def test_counts_every_request_and_response_example(self):
-        self.assertEqual(len(list(module.documented_examples(module.load_specs(ROOT)))), 471)
+        self.assertEqual(len(list(module.documented_examples(module.load_specs(ROOT)))), 891)
 
     def test_example_without_required_field_is_reported(self):
         documents = spec_documents()
@@ -118,8 +118,8 @@ class ExampleSchemaTests(unittest.TestCase):
 
     def test_nested_example_without_required_field_is_reported(self):
         documents = spec_documents()
-        del success_example(documents, 'accounts', '/bills', 'get')['results'][0]['financeCharges'][0]['creditCardBillId']
-        self.assertEqual(module.invalid_examples(documents), ['GET /bills 200: $.results[0].financeCharges[0]: campo obrigatório ausente: creditCardBillId'])
+        del success_example(documents, 'accounts', '/bills', 'get')['results'][0]['financeCharges'][0]['currencyCode']
+        self.assertEqual(module.invalid_examples(documents), ['GET /bills 200: $.results[0].financeCharges[0]: campo obrigatório ausente: currencyCode'])
 
     def test_example_outside_enum_is_reported(self):
         documents = spec_documents()

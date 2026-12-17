@@ -18,7 +18,7 @@
   "tags": [
     {
       "name": "Webhooks",
-      "description": "Gerenciamento (CRUD) dos webhooks da sua aplicação. Um webhook é um endpoint HTTPS que recebe notificações `POST` quando ocorrem eventos nos recursos que sua aplicação possui (itens, transações, conectores). Estes endpoints gerenciam o REGISTRO dos webhooks — não os payloads entregues.\n\n**Limites:** máximo de **5 webhooks por tipo de evento** por aplicação. Ao exceder, `POST /webhooks` retorna `400` com a mensagem `Webhook limit reached`. Se você precisa de mais fan-out, assine um único endpoint em `event: \"all\"` e roteie internamente.\n\n**URL:** somente `https://` é aceito. URLs `http://`, `localhost`, `127.0.0.1` e hosts privados (RFC-1918) são rejeitadas no momento do registro com `400` (em desenvolvimento, use túneis como ngrok).\n\n**Headers customizados:** o campo `headers` é a única forma de configurar autenticação por header nas entregas. Ele é **write-only** e **API-only** — pode ser definido via `POST`/`PATCH`, mas **nunca** é retornado em respostas `GET`/list e nunca é visível ou editável no Dashboard (material sensível). Use `PATCH /webhooks/{id}` para rotacionar segredos.\n\n**Autenticação:** todos os endpoints exigem o header `X-API-KEY: <apiKey>` (TTL de 2h, renovado via `POST /auth`).\n\n<Note>Webhooks são a fonte da verdade; o callback `onSuccess` do widget é best-effort. Trate `eventId` como chave de idempotência.</Note>"
+      "description": "Gerenciamento (CRUD) dos webhooks da sua aplicação. Um webhook é um endpoint HTTPS que recebe notificações `POST` quando ocorrem eventos nos recursos que sua aplicação possui (itens, transações, conectores). Estes endpoints gerenciam o REGISTRO dos webhooks — não os payloads entregues.\n\n**Limites:** máximo de **5 webhooks por tipo de evento** por aplicação. Ao exceder, `POST /webhooks` retorna `400 WEBHOOK_LIMIT_REACHED`. Se você precisa de mais fan-out, assine um único endpoint em `event: \"all\"` e roteie internamente.\n\n**URL:** somente `https://` é aceito. URLs `http://`, `localhost`, `127.0.0.1` e hosts privados (RFC-1918) são rejeitadas no momento do registro com `400` (em desenvolvimento, use túneis como ngrok).\n\n**Headers customizados:** o campo `headers` é a única forma de configurar autenticação por header nas entregas. Ele é **write-only** e **API-only** — pode ser definido via `POST`/`PATCH`, mas **nunca** é retornado em respostas `GET`/list e nunca é visível ou editável no Dashboard (material sensível). Use `PATCH /webhooks/{id}` para rotacionar segredos.\n\n**Autenticação:** todos os endpoints exigem o header `X-API-KEY: <apiKey>` (TTL de 2h, renovado via `POST /auth`).\n\n<Note>Webhooks são a fonte da verdade; o callback `onSuccess` do widget é best-effort. Trate `eventId` como chave de idempotência.</Note>"
     }
   ],
   "paths": {
@@ -60,13 +60,13 @@
                   "url": "https://api.your-app.com/webhooks/malvo",
                   "createdAt": "2026-06-10T12:00:00.000Z",
                   "updatedAt": "2026-06-10T12:00:00.000Z",
-                  "disabled": null
+                  "disabledAt": null
                 }
               }
             }
           },
           "400": {
-            "description": "URL inválida (`http://`/`localhost`/host privado), valor de `event` desconhecido, corpo malformado, ou limite atingido (`Webhook limit reached` — já existem 5 webhooks para esse tipo de evento).",
+            "description": "URL inválida (`http://`, `localhost` ou host privado), valor de `event` desconhecido ou não permitido para a aplicação, ou corpo malformado (`VALIDATION_ERROR`). Limite atingido (`WEBHOOK_LIMIT_REACHED`): já existem 5 webhooks para esse tipo de evento.",
             "content": {
               "application/json": {
                 "schema": {
@@ -77,30 +77,47 @@
                     "summary": "URL não-HTTPS",
                     "value": {
                       "code": 400,
-                      "message": "Invalid webhook URL: only https:// URLs are allowed",
-                      "codeDescription": "VALIDATION_ERROR"
+                      "message": "url must use https",
+                      "codeDescription": "VALIDATION_ERROR",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                    }
+                  },
+                  "unknownEvent": {
+                    "summary": "Evento desconhecido",
+                    "value": {
+                      "code": 400,
+                      "message": "unknown event type",
+                      "codeDescription": "VALIDATION_ERROR",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
                     }
                   },
                   "limitReached": {
                     "summary": "Limite de 5 webhooks por evento",
                     "value": {
                       "code": 400,
-                      "message": "Webhook limit reached",
-                      "codeDescription": "VALIDATION_ERROR"
+                      "message": "maximum of 5 webhooks per event type reached",
+                      "codeDescription": "WEBHOOK_LIMIT_REACHED",
+                      "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
                     }
                   }
                 }
               }
             }
           },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       },
@@ -128,7 +145,7 @@
                       "url": "https://api.your-app.com/webhooks/malvo",
                       "createdAt": "2026-06-10T12:00:00.000Z",
                       "updatedAt": "2026-06-10T12:00:00.000Z",
-                      "disabled": null
+                      "disabledAt": null
                     },
                     {
                       "id": "7d2a02c1-9c1b-43c5-b144-1bb39b0e8f3c",
@@ -136,21 +153,27 @@
                       "url": "https://api.your-app.com/webhooks/malvo-errors",
                       "createdAt": "2026-06-01T09:30:00.000Z",
                       "updatedAt": "2026-06-01T09:30:00.000Z",
-                      "disabled": null
+                      "disabledAt": null
                     }
                   ]
                 }
               }
             }
           },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -188,13 +211,10 @@
                   "url": "https://api.your-app.com/webhooks/malvo",
                   "createdAt": "2026-06-10T12:00:00.000Z",
                   "updatedAt": "2026-06-10T12:00:00.000Z",
-                  "disabled": null
+                  "disabledAt": null
                 }
               }
             }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -204,6 +224,15 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       },
@@ -211,7 +240,7 @@
         "tags": ["Webhooks"],
         "operationId": "updateWebhook",
         "summary": "Atualizar webhook",
-        "description": "Atualiza parcialmente um webhook. Apenas os campos enviados são alterados. Campos atualizáveis: `url`, `event`, `headers`, `disabled`.\n\n**Rotação de segredos:** como `headers` não pode ser editado no Dashboard por design, este endpoint é o mecanismo para rotacionar os segredos de autenticação das entregas. Para reativar um webhook desabilitado, envie `\"disabled\": null`.",
+        "description": "Atualiza url, event, headers e enabled. Para desativar envie enabled=false; para reativar enabled=true. Headers são write-only na API pública e editáveis no Dashboard por owners/admins. A resposta informa disabledAt.",
         "requestBody": {
           "required": true,
           "content": {
@@ -241,7 +270,7 @@
                   "url": "https://api.your-app.com/webhooks/malvo",
                   "createdAt": "2026-06-10T12:00:00.000Z",
                   "updatedAt": "2026-06-12T08:15:00.000Z",
-                  "disabled": null
+                  "disabledAt": null
                 }
               }
             }
@@ -255,14 +284,11 @@
                 },
                 "example": {
                   "code": 400,
-                  "message": "Invalid webhook URL: only https:// URLs are allowed",
+                  "message": "url must use https",
                   "codeDescription": "VALIDATION_ERROR"
                 }
               }
             }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -272,6 +298,15 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       },
@@ -279,24 +314,8 @@
         "tags": ["Webhooks"],
         "operationId": "deleteWebhook",
         "summary": "Remover webhook",
-        "description": "Remove permanentemente um webhook. Retorna `200` com corpo vazio (`{}`). Retorna `404` se o webhook não for encontrado.",
+        "description": "Remove permanentemente um webhook. Retorna `204` sem corpo. Retorna `404` se o webhook não for encontrado.",
         "responses": {
-          "200": {
-            "description": "Webhook removido. Corpo vazio.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "description": "Corpo vazio.",
-                  "example": {}
-                },
-                "example": {}
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -305,6 +324,18 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "204": {
+            "description": "Webhook excluído; sem corpo."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
           }
         }
       }
@@ -316,13 +347,13 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-API-KEY",
-        "description": "Chave de API da aplicação (TTL de 2h). Renove via `POST /auth` com `clientId`/`clientSecret`. Em caso de `401`, regenere a apiKey."
+        "description": "Chave de API da aplicação (TTL de 2h). Renove via `POST /auth` com `clientId`/`clientSecret`. Chave ausente ou vencida responde `403 API_KEY_MISSING_OR_INVALID`: gere outra em `POST /auth`."
       }
     },
     "schemas": {
       "WebhookEvent": {
         "type": "string",
-        "description": "Tipo de evento ao qual o webhook é assinado. Para compatibilidade, o registro aceita o enum completo. Eventos marcados **(never fired)** pertencem à iniciação de pagamento, que está fora do escopo da Malvo: o registro funciona, mas a Malvo nunca os emite.",
+        "description": "Tipo de evento ao qual o webhook é assinado. A lista traz só o que a Malvo envia a uma aplicação de Open Finance; `all` cobre os eventos de item, transações e conector. `account_alert.triggered` só é entregue a webhooks inscritos no tipo exato (não em `all`); veja o guia de alertas de conta. Os eventos `financial_profile.*`, `financial_alert.*` e `payment_match.*` só existem com o módulo de inteligência financeira ligado para a aplicação e também pedem o tipo exato; veja Eventos financeiros. A Malvo não inicia pagamentos: nomes de eventos de pagamento (`payment_intent/*`, `scheduled_payment/*`, `boleto/updated`, `automatic_pix_payment/*`, `smart_transfer_*`, `payment_request/updated`) ainda são aceitos no registro por compatibilidade, mas nunca são enviados. Uma aplicação do produto Contadores usa outra referência e só assina eventos `contadores.*`; os eventos de acesso do Contadores não podem ser assinados por uma aplicação de Open Finance.",
         "enum": [
           "all",
           "item/created",
@@ -330,35 +361,35 @@
           "item/error",
           "item/deleted",
           "item/waiting_user_input",
+          "item/waiting_user_action",
           "item/login_succeeded",
           "transactions/created",
           "transactions/updated",
           "transactions/deleted",
           "connector/status_updated",
-          "payment_intent/created",
-          "payment_intent/waiting_payer_authorization",
-          "payment_intent/completed",
-          "payment_intent/error",
-          "scheduled_payment/created",
-          "scheduled_payment/completed",
-          "scheduled_payment/error",
-          "scheduled_payment/canceled",
-          "automatic_pix_payment/created",
-          "automatic_pix_payment/completed",
-          "automatic_pix_payment/error",
-          "automatic_pix_payment/canceled",
-          "smart_transfer_preauthorization/completed",
-          "smart_transfer_preauthorization/error",
-          "smart_transfer_payment/completed",
-          "smart_transfer_payment/error",
-          "payment_request/updated"
+          "account_alert.triggered",
+          "account_verification.completed",
+          "financial_profile.analysis_completed",
+          "financial_profile.analysis_failed",
+          "financial_profile.quality_changed",
+          "financial_profile.bank_position_updated",
+          "financial_alert.opened",
+          "financial_alert.updated",
+          "financial_alert.resolved",
+          "financial_alert.retracted",
+          "payment_match.suggested",
+          "payment_match.confirmed",
+          "payment_match.rejected",
+          "payment_match.reversed",
+          "payment_match.review_required",
+          "payment_match.source_acknowledged"
         ],
         "example": "all"
       },
       "Webhook": {
         "type": "object",
         "description": "Webhook registrado na aplicação. O campo `headers` é write-only e nunca aparece neste objeto de resposta.",
-        "required": ["id", "event", "url", "createdAt", "updatedAt", "disabled"],
+        "required": ["id", "event", "url", "createdAt", "updatedAt", "disabledAt"],
         "properties": {
           "id": {
             "type": "string",
@@ -392,8 +423,11 @@
             "description": "Data/hora da última atualização (ISO 8601, UTC, milissegundos).",
             "example": "2026-06-10T12:00:00.000Z"
           },
-          "disabled": {
-            "type": ["string", "null"],
+          "disabledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time",
             "description": "Timestamp (ISO 8601) de quando o webhook foi desabilitado; `null` quando ativo. Configurável via `PATCH`.",
             "example": null
@@ -405,7 +439,7 @@
           "url": "https://api.your-app.com/webhooks/malvo",
           "createdAt": "2026-06-10T12:00:00.000Z",
           "updatedAt": "2026-06-10T12:00:00.000Z",
-          "disabled": null
+          "disabledAt": null
         }
       },
       "WebhookCreate": {
@@ -433,11 +467,15 @@
               "type": "string"
             },
             "writeOnly": true,
-            "description": "**Write-only / API-only.** Mapa nome→valor de headers enviados verbatim em cada entrega. Nunca é retornado em respostas nem visível/editável no Dashboard. Use para autenticação das entregas (ex.: `Authorization: Bearer ...`).",
+            "description": "Mapa write-only na API pública. Substituído integralmente no PATCH; envie {} para limpar. Editável no Dashboard por owners/admins. Não confundir com o signing secret HMAC.",
             "example": {
               "Authorization": "Bearer <your-shared-secret>",
               "X-CLIENT-ID": "<secret>"
             }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Ativa ou desativa entregas; padrão true na criação."
           }
         },
         "example": {
@@ -473,16 +511,14 @@
               "type": "string"
             },
             "writeOnly": true,
-            "description": "**Write-only / API-only.** Substitui os headers customizados de entrega. Mecanismo para rotacionar segredos de autenticação. Nunca é retornado.",
+            "description": "Mapa write-only na API pública. Substituído integralmente no PATCH; envie {} para limpar. Editável no Dashboard por owners/admins. Não confundir com o signing secret HMAC.",
             "example": {
               "Authorization": "Bearer <rotated-secret>"
             }
           },
-          "disabled": {
-            "type": ["string", "null"],
-            "format": "date-time",
-            "description": "Defina um timestamp ISO 8601 para desabilitar o webhook, ou `null` para reativá-lo.",
-            "example": "2026-06-12T08:15:00.000Z"
+          "enabled": {
+            "type": "boolean",
+            "description": "Ativa ou desativa entregas; padrão true na criação."
           }
         },
         "example": {
@@ -530,7 +566,7 @@
               "url": "https://api.your-app.com/webhooks/malvo",
               "createdAt": "2026-06-10T12:00:00.000Z",
               "updatedAt": "2026-06-10T12:00:00.000Z",
-              "disabled": null
+              "disabledAt": null
             },
             {
               "id": "7d2a02c1-9c1b-43c5-b144-1bb39b0e8f3c",
@@ -538,7 +574,7 @@
               "url": "https://api.your-app.com/webhooks/malvo-errors",
               "createdAt": "2026-06-01T09:30:00.000Z",
               "updatedAt": "2026-06-01T09:30:00.000Z",
-              "disabled": null
+              "disabledAt": null
             }
           ]
         }
@@ -567,6 +603,14 @@
             "type": "object",
             "description": "Dados adicionais opcionais sobre o erro.",
             "additionalProperties": true
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "errorId": {
+            "type": "string",
+            "description": "Identificador extra do erro, presente só em `API_KEY_MISSING_OR_INVALID`."
           }
         },
         "example": {
@@ -574,35 +618,140 @@
           "message": "Webhook limit reached",
           "codeDescription": "VALIDATION_ERROR"
         }
+      },
+      "PaymentRequiredError": {
+        "type": "object",
+        "description": "Erro `402` da cobrança e dos planos de Open Finance. Os campos `invoiceUrl`, `billingUrl` e `retryAfterSeconds` vêm só em `BILLING_ACCESS_SUSPENDED`; `data` vem só em `PLAN_CONSENT_LIMIT_REACHED`.",
+        "required": [
+          "code",
+          "message",
+          "codeDescription"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 402
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto em português para o dono da conta. Pode mudar; não compare."
+          },
+          "codeDescription": {
+            "type": "string",
+            "enum": [
+              "BILLING_ACCESS_SUSPENDED",
+              "PLAN_ACCEPTANCE_REQUIRED",
+              "PLAN_CONSENT_LIMIT_REACHED",
+              "CREDITS_EXHAUSTED"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identificador do pedido, igual ao cabeçalho `X-Request-ID` da resposta. Informe ao suporte."
+          },
+          "data": {
+            "type": "object",
+            "description": "Só em `PLAN_CONSENT_LIMIT_REACHED`.",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ],
+                "description": "Plano da conta. `business` aparece quando a volta ao Personal já foi pedida e o limite já vale."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Consentimentos ativos permitidos.",
+                "example": 10
+              },
+              "active": {
+                "type": "integer",
+                "description": "Consentimentos ativos agora.",
+                "example": 10
+              }
+            }
+          },
+          "invoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Fatura vencida mais antiga, para pagar. `null` quando não há link."
+          },
+          "billingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Página de cobrança do painel."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "Igual ao cabeçalho `Retry-After`.",
+            "example": 3600
+          }
+        }
       }
     },
     "responses": {
       "Unauthorized": {
-        "description": "`X-API-KEY` ausente ou expirado (TTL de 2h). Regenere a apiKey via `POST /auth`.",
+        "description": "A aplicação não vale mais, mesmo com uma `apiKey` ainda no prazo. `CLIENT_DISABLED`: a aplicação foi desativada no painel; reative-a antes de repetir. `CLIENT_REVOKED`: a aplicação foi removida; gere credenciais de uma aplicação ativa. Gerar outra `apiKey` com a mesma aplicação não resolve.",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/GlobalErrorResponse"
             },
-            "example": {
-              "code": 401,
-              "message": "Missing or invalid X-API-KEY",
-              "codeDescription": "UNAUTHORIZED"
+            "examples": {
+              "clientDisabled": {
+                "summary": "Aplicação desativada",
+                "value": {
+                  "code": 401,
+                  "message": "Client disabled",
+                  "codeDescription": "CLIENT_DISABLED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              },
+              "clientRevoked": {
+                "summary": "Aplicação removida",
+                "value": {
+                  "code": 401,
+                  "message": "Client revoked",
+                  "codeDescription": "CLIENT_REVOKED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
             }
           }
         }
       },
       "Forbidden": {
-        "description": "A apiKey não tem escopo, ou o recurso pertence a outra aplicação.",
+        "description": "Acesso recusado. `API_KEY_MISSING_OR_INVALID`: `X-API-KEY` ausente, inválida ou vencida, em qualquer rota (o corpo traz `errorId`); gere outra em `POST /auth` e repita a chamada uma vez. `TEAM_SUSPENDED`: a conta está indisponível; pare as chamadas e fale com o suporte da Malvo, porque repetir não resolve. `ACCOUNT_CLOSED`: a conta foi encerrada. `PRODUCTION_COMPLIANCE_REQUIRED`: o acesso de produção está restrito até a conta concluir o cadastro no painel.",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/GlobalErrorResponse"
             },
-            "example": {
-              "code": 403,
-              "message": "Forbidden",
-              "codeDescription": "FORBIDDEN"
+            "examples": {
+              "apiKeyMissingOrInvalid": {
+                "summary": "Chave ausente, inválida ou vencida",
+                "value": {
+                  "code": 403,
+                  "message": "Missing or invalid authorization token",
+                  "codeDescription": "API_KEY_MISSING_OR_INVALID",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "errorId": "0b7d3c51-5e2a-4f8e-b1c4-9d6a2e7f3a18"
+                }
+              },
+              "teamSuspended": {
+                "summary": "Conta indisponível",
+                "value": {
+                  "code": 403,
+                  "message": "Team is suspended",
+                  "codeDescription": "TEAM_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
             }
           }
         }
@@ -616,14 +765,37 @@
             },
             "example": {
               "code": 404,
-              "message": "Webhook not found",
-              "codeDescription": "NOT_FOUND"
+              "message": "webhook not found",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
             }
           }
         }
       },
       "TooManyRequests": {
-        "description": "Limite de taxa excedido. Aplique backoff exponencial com jitter e respeite o header `Retry-After`.",
+        "description": "`TOO_MANY_REQUESTS`: limite por IP e por família de rotas: 360 por minuto em `POST /auth`, em `/transactions`, em `/investments` e nas demais rotas; 20 por minuto em `PATCH /items/...`. Espere o `Retry-After` (60 s) antes de repetir.",
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos a esperar antes de repetir (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          },
+          "RateLimit-Limit": {
+            "description": "Limite por minuto da família desta rota.",
+            "schema": {
+              "type": "integer",
+              "example": 360
+            }
+          },
+          "RateLimit-Reset": {
+            "description": "Segundos até o limite renovar (sempre 60).",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        },
         "content": {
           "application/json": {
             "schema": {
@@ -631,8 +803,9 @@
             },
             "example": {
               "code": 429,
-              "message": "Too many requests",
-              "codeDescription": "RATE_LIMIT_EXCEEDED"
+              "message": "Too many requests. Please try again later (see Retry-After header in seconds)",
+              "codeDescription": "TOO_MANY_REQUESTS",
+              "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
             }
           }
         }
@@ -647,7 +820,49 @@
             "example": {
               "code": 500,
               "message": "Internal server error",
-              "codeDescription": "INTERNAL_ERROR"
+              "codeDescription": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Só em aplicações de Produção; o Sandbox não é cobrado. `BILLING_ACCESS_SUSPENDED`: a produção da conta está suspensa por fatura em aberto; pague em `invoiceUrl` (ou veja `billingUrl`) e não repita antes de `Retry-After` (3600 s), porque o acesso volta sozinho após a confirmação do pagamento. `PLAN_ACCEPTANCE_REQUIRED`: a conta ainda não aceitou o plano vigente; um proprietário ou administrador aceita no painel e o acesso volta na hora. Trate pelo `codeDescription`, não pelo texto.",
+        "headers": {
+          "Retry-After": {
+            "description": "Presente em `BILLING_ACCESS_SUSPENDED`: segundos a esperar (3600).",
+            "schema": {
+              "type": "integer",
+              "example": 3600
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentRequiredError"
+            },
+            "examples": {
+              "billingAccessSuspended": {
+                "summary": "Produção suspensa por fatura em aberto",
+                "value": {
+                  "code": 402,
+                  "message": "O acesso à produção desta equipe está suspenso por falta de pagamento. Pague a fatura em aberto: o acesso volta automaticamente após a confirmação do pagamento. Não repita esta chamada até lá.",
+                  "codeDescription": "BILLING_ACCESS_SUSPENDED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10",
+                  "invoiceUrl": "https://files.example.com/invoices/exemplo",
+                  "billingUrl": "https://malvo.io/dashboard/billing",
+                  "retryAfterSeconds": 3600
+                }
+              },
+              "planAcceptanceRequired": {
+                "summary": "Novo plano não aceito (API de produção suspensa)",
+                "value": {
+                  "code": 402,
+                  "message": "O novo plano da Malvo começou e esta conta ainda não aceitou os novos termos. A API de produção e as novas conexões estão suspensas. Um proprietário ou administrador pode escolher o plano e aceitar no painel da Malvo, e o acesso volta na hora. O painel e os dados continuam disponíveis.",
+                  "codeDescription": "PLAN_ACCEPTANCE_REQUIRED",
+                  "requestId": "6f1c2b9e-1d4a-4c51-9a0e-7f3b2d8c4e10"
+                }
+              }
             }
           }
         }
