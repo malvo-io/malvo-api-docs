@@ -219,6 +219,7 @@
  "Feito, sem corpo.": "Done, no body.",
  "Filtra `date <= to`. Formato `yyyy-mm-dd`.": "Filters `date <= to`. Format `yyyy-mm-dd`.",
  "Filtra `date >= from`. Formato `yyyy-mm-dd`.": "Filters `date >= from`. Format `yyyy-mm-dd`.",
+ "Filtra as transações de cartão de crédito de uma fatura (`creditCardMetadata.billId`). O `total` e as páginas consideram só essa fatura. Fatura inexistente ou de outra conta devolve `results` vazio e `total` 0.": "Filters the credit card transactions of one bill (`creditCardMetadata.billId`). `total` and the pages count only that bill. A bill that does not exist or belongs to another account returns empty `results` and `total` 0.",
  "Filtra entre contas bancárias e contas de crédito.": "Filters between bank accounts and credit accounts.",
  "Filtra pelo status. Outro valor: 400 VALIDATION_ERROR.": "Filters by status. Any other value: 400 VALIDATION_ERROR.",
  "Filtra por `type` do conector. Aceita lista separada por vírgula do enum de tipos.": "Filters by connector `type`. Accepts a comma-separated list from the type enum.",

@@ -107,6 +107,7 @@ Filters by `accountId` (required) — there is no filter by `itemId`. If `ids` i
 | `ids` | query | `string` | no | Up to 500 comma-separated IDs. |
 | `from` | query | `string (date)` | no | Filters `date >= from`. Format `yyyy-mm-dd`. |
 | `to` | query | `string (date)` | no | Filters `date <= to`. Format `yyyy-mm-dd`. |
+| `billId` | query | `string` | no | Filters the credit card transactions of one bill (`creditCardMetadata.billId`). `total` and the pages count only that bill. A bill that does not exist or belongs to another account returns empty `results` and `total` 0. |
 | `pageSize` | query | `integer` | no | Page size (1–500). Default 500. Default: `20`. |
 | `page` | query | `integer` | no | Page (1-based). Default 1. Default: `1`. |
 | `createdAtFrom` | query | `string (date-time)` | no | Filters by ingestion time. Format `yyyy-mm-ddThh:mm:ss.000Z`. |
