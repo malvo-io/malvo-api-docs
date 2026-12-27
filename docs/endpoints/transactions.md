@@ -107,6 +107,7 @@ Filtra por `accountId` (obrigatório) — não há filtro por `itemId`. Se `ids`
 | `ids` | query | `string` | não | Até 500 IDs separados por vírgula. |
 | `from` | query | `string (date)` | não | Filtra `date >= from`. Formato `yyyy-mm-dd`. |
 | `to` | query | `string (date)` | não | Filtra `date <= to`. Formato `yyyy-mm-dd`. |
+| `billId` | query | `string` | não | Filtra as transações de cartão de crédito de uma fatura (`creditCardMetadata.billId`). O `total` e as páginas consideram só essa fatura. Fatura inexistente ou de outra conta devolve `results` vazio e `total` 0. |
 | `pageSize` | query | `integer` | não | Tamanho da página (1–500). Padrão 500. Padrão: `20`. |
 | `page` | query | `integer` | não | Página (1-based). Padrão 1. Padrão: `1`. |
 | `createdAtFrom` | query | `string (date-time)` | não | Filtra por horário de ingestão. Formato `yyyy-mm-ddThh:mm:ss.000Z`. |

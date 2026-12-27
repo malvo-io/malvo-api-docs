@@ -212,6 +212,13 @@
             "example": "2020-10-31"
           },
           {
+            "name": "billId",
+            "in": "query",
+            "required": false,
+            "description": "Filtra as transações de cartão de crédito de uma fatura (`creditCardMetadata.billId`). O `total` e as páginas consideram só essa fatura. Fatura inexistente ou de outra conta devolve `results` vazio e `total` 0.",
+            "schema": { "type": "string" }
+          },
+          {
             "name": "pageSize",
             "in": "query",
             "required": false,
