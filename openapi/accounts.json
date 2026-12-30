@@ -1028,7 +1028,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "Data em que a fatura atual fechou."
+            "description": "Data de fechamento da última fatura fechada. Em conectores Open Finance é sempre null: as faturas publicadas não trazem a data de fechamento."
           },
           "balanceDueDate": {
             "type": [
@@ -1036,7 +1036,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "Data de vencimento da fatura."
+            "description": "Data de vencimento da última fatura fechada (não da fatura em aberto). Null quando a instituição ainda não publicou nenhuma fatura."
           },
           "availableCreditLimit": {
             "type": [
